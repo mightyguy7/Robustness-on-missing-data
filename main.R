@@ -10,7 +10,7 @@ set.seed(123)
 log_output <- paste(Sys.time(), "INIT...")
 write.table(t(unlist(log_output)), "log.csv", sep = ",", quote = FALSE, row.names = FALSE, col.names = FALSE, append = TRUE)
 
-dataset_names <- c("concrete","pageblocks")
+dataset_names <- c("asn")
 datasets <- list()
 for (i in seq_along(dataset_names)){
   df_name <- paste("Datasets/", dataset_names[i], ".csv", sep = "")
@@ -19,7 +19,7 @@ for (i in seq_along(dataset_names)){
 }
 
 #Convert target variables to factor for classification datasets
-datasets[["pageblocks"]]$Output <- as.factor(datasets[["pageblocks"]]$Output)
+# datasets[["pageblocks"]]$Output <- as.factor(datasets[["pageblocks"]]$Output)
 # datasets[["avila"]]$Output <- as.factor(datasets[["avila"]]$Output)
 # datasets[["pendigits"]]$Output <- as.factor(datasets[["pendigits"]]$Output)
 # datasets[["spambase"]]$Output <- as.factor(datasets[["spambase"]]$Output)
