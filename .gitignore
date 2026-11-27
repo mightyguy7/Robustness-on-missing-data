@@ -1,1 +1,2 @@
-echo "/*.csv" >> .gitignore
+/*.csv
+.DS_Store
