@@ -3,13 +3,14 @@ library(stringr)
 library(tidyverse)
 library(mice)
 
+set.seed(123)
+
 ## Load datasets
 
 log_output <- paste(Sys.time(), "INIT...")
 write.table(t(unlist(log_output)), "log.csv", sep = ",", quote = FALSE, row.names = FALSE, col.names = FALSE, append = TRUE)
 
-# Only two datasets: one regression (concrete) and one classification (pageblocks)
-dataset_names <- c("concrete", "pageblocks")
+dataset_names <- c("concrete","pageblocks")
 datasets <- list()
 for (i in seq_along(dataset_names)){
   df_name <- paste("Datasets/", dataset_names[i], ".csv", sep = "")
@@ -19,6 +20,10 @@ for (i in seq_along(dataset_names)){
 
 #Convert target variables to factor for classification datasets
 datasets[["pageblocks"]]$Output <- as.factor(datasets[["pageblocks"]]$Output)
+# datasets[["avila"]]$Output <- as.factor(datasets[["avila"]]$Output)
+# datasets[["pendigits"]]$Output <- as.factor(datasets[["pendigits"]]$Output)
+# datasets[["spambase"]]$Output <- as.factor(datasets[["spambase"]]$Output)
+# datasets[["magic"]]$Output <- as.factor(datasets[["magic"]]$Output)
 
 
 ## Perform Amputation and Imputation
@@ -71,25 +76,25 @@ log_output <- paste(Sys.time(), "------------------------------- IMPUTATION: BEG
 write.table(t(unlist(log_output)), "log.csv", sep = ",", quote = FALSE, row.names = FALSE, col.names = FALSE, append = TRUE)
 imputed_datasets_cca <- impute_dfs(amputed_datasets, "cca")
 names(imputed_datasets_cca) <- names(amputed_datasets)
-save.image("workspace_simple_time.RData")
+save.image("workspace.RData")
 
 imputed_datasets_mean <- impute_dfs(amputed_datasets, "mean")
 names(imputed_datasets_mean) <- names(amputed_datasets)
-save.image("workspace_simple_time.RData")
+save.image("workspace.RData")
 
 imputed_datasets_hotdeck <- impute_dfs(amputed_datasets, "hotdeck")
 names(imputed_datasets_hotdeck) <- names(amputed_datasets)
-save.image("workspace_simple_time.RData")
+save.image("workspace.RData")
 
 imputed_datasets_regression <- impute_dfs(amputed_datasets, "regression")
 names(imputed_datasets_regression) <- names(amputed_datasets)
-save.image("workspace_simple_time.RData")
+save.image("workspace.RData")
 
 imputed_datasets_mi <- impute_dfs(amputed_datasets, "mi")
 names(imputed_datasets_mi) <- names(amputed_datasets)
 log_output <- paste(Sys.time(), "------------------------------- IMPUTATION: END -------------------------")
 write.table(t(unlist(log_output)), "log.csv", sep = ",", quote = FALSE, row.names = FALSE, col.names = FALSE, append = TRUE)
-save.image("workspace_simple_time.RData")
+save.image("workspace.RData")
 
 imputed_datasets <- c(imputed_datasets_cca, imputed_datasets_mean, imputed_datasets_hotdeck, imputed_datasets_regression, imputed_datasets_mi)
 
@@ -148,7 +153,7 @@ names(gold_standard) <- c("dataset","M_1","M_2","ML_Type","Time")
 
 results <- compute_errors(results, gold_standard)
 
-# results_r <- data.frame(results$mean, results)  # unused; disabled
+results_r <- data.frame(results$mean, results)
 
 # Get real missingness ratios
 df_miss_rates <- read.csv("missingness_ratios_3.csv", header = FALSE)
@@ -156,14 +161,9 @@ names(df_miss_rates) <- c("dataset","mechanism","ideal","real")
 results <- lapply(results, function(x) cbind(x, df_miss_rates$real))
 results <- lapply(results, rename_col, "df_miss_rates$real","real_miss_rate")
 
-#imputation_timings <- read.csv("imputation_timings.csv", header = FALSE)
-#names(imputation_timings) <- c("dataset","mechanism","ideal","time","imputation")
-#df_real_timings <- unique(left_join(imputation_timings, df_miss_rates))
-
-imputation_timings <- rbind(
-  read.csv("timings.csv", header = FALSE),
-  read.csv("imputation_timings.csv", header = FALSE)
-)
+timings_simple <- read.csv("timings.csv", header = FALSE)              # cca, mean, hotdeck, regression
+timings_mi     <- read.csv("imputation_timings.csv", header = FALSE)   # mi
+imputation_timings <- rbind(timings_simple, timings_mi)
 names(imputation_timings) <- c("dataset","mechanism","ideal","time","imputation")
 df_real_timings <- unique(left_join(imputation_timings, df_miss_rates))
 
@@ -182,24 +182,33 @@ combined_results$imputation <- as.factor(combined_results$imputation)
 
 
 # Generate Plots
-results$cca %>% filter(ML_Type == "regression") %>% ggplot(., aes(x = real_miss_rate, y = Err_2)) + 
-  geom_line(aes(color = Mechanism, linetype = Mechanism)) + theme_bw() + ggtitle("CCA error (R2)")
+# results$cca %>% filter(ML_Type == "regression") %>% ggplot(., aes(x = real_miss_rate, y = Metric_2_err)) + 
+  # geom_line(aes(color = Mechanism, linetype = Mechanism)) + theme_bw() + ggtitle("Time")
 
-df_real_timings %>% filter(dataset == "concrete") %>% ggplot(., aes(x = real, y = time)) + 
-  geom_line(aes(color = imputation)) + theme_bw() + ggtitle("Time")
+# df_real_timings %>% filter(dataset == "egs") %>% ggplot(., aes(x = real, y = time)) + 
+  # geom_line(aes(color = imputation)) + theme_bw() + ggtitle("Time")
 
-h <- gold_standard[gold_standard$dataset == "concrete", 3]
-combined_results %>% filter(dataset == "concrete" & Mechanism == "MCAR") %>% ggplot(., aes(x = real_miss_rate, y = Metric_2)) + 
-  geom_line(aes(color = imputation, linetype = imputation)) + 
-  geom_hline(yintercept = h) +
-  geom_text(aes(0,h,label = "g.s.", vjust = 0, hjust = -11.5)) +
-  theme_bw() + ggtitle("CONCRETE")
-ggsave("explore-concrete-mcar.png")
+# h <- gold_standard[gold_standard$dataset == "concrete", 3]
+# combined_results %>% filter(dataset == "concrete" & Mechanism == "MCAR") %>% ggplot(., aes(x = real_miss_rate, y = Metric_2)) + 
+  # geom_line(aes(color = imputation, linetype = imputation)) + 
+  # geom_hline(yintercept = h) +
+  # geom_text(aes(0,h,label = "g.s.", vjust = 0, hjust = -11.5)) +
+  # theme_bw() + ggtitle("CONCRETE")
+# ggsave("ccp-mcar.png")
 
+# Generate Plots
+plot_dir <- "graphs"
+dir.create(plot_dir, showWarnings = FALSE)
 
 mechanisms <- c("MCAR","MAR","MNAR")
 names <- names(datasets)
 
-save_plots_time(mechanisms, names)
+save_plots_time(mechanisms, names, out_dir = plot_dir)
+save_plots_metric(mechanisms, names, out_dir = plot_dir)
 
-save_plots_metric(mechanisms, names)
+# mechanisms <- c("MCAR","MAR","MNAR")
+# names <- names(datasets)
+
+# save_plots_time(mechanisms, names)
+
+# save_plots_metric(mechanisms, names)

@@ -47,14 +47,14 @@ ml_all <- function(df_list, indices=NULL, filename, df_test_list = NULL){
     } else if(is.factor(df_train$Output)){
       print(paste("test1"))
       if(!identical(levels(df_train$Output), levels(df_test$Output)) || any(table(df_train$Output) < 1)){
+        print(paste("test1b"))
         output <- paste(full_name, "-", "-", sep = "_")
-        log_output <- output
+        print(paste("test2: ", output))
       } else {
         tic <- Sys.time()
         result <- paste(unlist(ml_classification(df_train, df_test)), collapse = "_")
         time <- difftime(Sys.time(), tic, units = "secs")[[1]]
         output <- paste(full_name, result, "classification", round(time, 4), sep = "_")
-        log_output <- paste(paste(Sys.time()), full_name, result, "classification", round(time, 4), sep = "_")
       }
       log_output <- paste(paste(Sys.time()), full_name, result, "classification", round(time, 4), sep = "_")
     } else {

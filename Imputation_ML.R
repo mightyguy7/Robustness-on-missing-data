@@ -361,45 +361,132 @@ calculate_mode <- function(x) {
   uniqx[which.max(tabulate(match(x, uniqx)))]
 }
 
-save_plots_metric <- function(mechanisms, names){
+save_plots_metric <- function(mechanisms, names, out_dir = "graphs"){
+  methods  <- c("cca", "mean", "hotdeck", "regression", "mi")
+  gs_label <- "Gold standard"
+  all_levels <- c(methods, gs_label)
+
+  cols <- c(cca = "#E69F00", mean = "#56B4E9", hotdeck = "#009E73",
+            regression = "#D55E00", mi = "#CC79A7", "Gold standard" = "black")
+  ltys <- c(cca = "solid", mean = "dashed", hotdeck = "dotdash",
+            regression = "longdash", mi = "twodash", "Gold standard" = "dotted")
+  shps <- c(cca = 16, mean = 17, hotdeck = 15,
+            regression = 18, mi = 8, "Gold standard" = NA)
+
   for (mech in mechanisms){
     for (name in names){
       h <- gold_standard[gold_standard$dataset == name, 3]
-      print(gold_standard[gold_standard$dataset == name, 4])
-      if(gold_standard[gold_standard$dataset == name, 4] == "regression"){
-        metric <- "R-Squared"
-      } else {
-        metric <- "Kappa"
-      }
-      combined_results %>% filter(dataset == name & Mechanism == mech) %>% ggplot(., aes(x = real_miss_rate, y = Metric_2)) + 
-        geom_line(aes(color = imputation), size = 1) + 
-        geom_hline(yintercept = h, size = 1) + 
-        #geom_text(aes(0,h,label = "G S", vjust = -1, hjust = 1, size = 18)) +
-        labs(title  = toupper(name), x = "Missingness Rate", y = metric) + 
-        theme_bw() + 
-        theme(plot.title = element_text(size = 24, hjust = 0.5, face = 'bold'), legend.position = "bottom", 
-              axis.text = element_text(size = 18, face = 'bold'), axis.title = element_text(size = 18, face = 'bold')) #, legend.position = "none")
-      filename <- paste(name, mech, sep = "-")
-      ggsave(paste(filename, ".png", sep = ""), width = 9, height = 7)
+      metric <- if (gold_standard[gold_standard$dataset == name, 4] == "regression") "R-Squared" else "Kappa"
+
+      plot_df <- combined_results %>% filter(dataset == name & Mechanism == mech)
+      plot_df$imputation <- as.character(plot_df$imputation)
+      gs_df <- data.frame(yint = h, imputation = gs_label)
+
+      p <- ggplot(plot_df, aes(x = real_miss_rate, y = Metric_2)) +
+        geom_line(aes(color = imputation, linetype = imputation), linewidth = 1, alpha = 0.8) +
+        geom_point(aes(color = imputation, shape = imputation), size = 3, alpha = 0.8) +
+        geom_hline(data = gs_df, aes(yintercept = yint, color = imputation, linetype = imputation),
+                   linewidth = 1, inherit.aes = FALSE) +
+        scale_color_manual(values = cols, limits = all_levels) +
+        scale_linetype_manual(values = ltys, limits = all_levels) +
+        scale_shape_manual(values = shps, limits = all_levels) +
+        labs(title = toupper(name), x = "Missingness Rate", y = metric,
+             color = "Method", linetype = "Method", shape = "Method") +
+        theme_bw() +
+        theme(plot.title = element_text(size = 24, hjust = 0.5, face = 'bold'),
+              legend.position = "bottom",
+              legend.title = element_text(size = 16, face = 'bold'),
+              legend.text = element_text(size = 14),
+              legend.key.width = unit(1.5, "cm"),
+              axis.text = element_text(size = 18, face = 'bold'),
+              axis.title = element_text(size = 18, face = 'bold')) +
+        guides(color = guide_legend(nrow = 2, byrow = TRUE))
+
+      ggsave(paste(name, "-", mech, ".png", sep = ""), plot = p, path = out_dir, width = 9, height = 7)
     }
   }
 }
 
+# save_plots_metric <- function(mechanisms, names){
+  # for (mech in mechanisms){
+    # for (name in names){
+      # h <- gold_standard[gold_standard$dataset == name, 3]
+      # print(gold_standard[gold_standard$dataset == name, 4])
+      # if(gold_standard[gold_standard$dataset == name, 4] == "regression"){
+        # metric <- "R-Squared"
+      # } else {
+        # metric <- "Kappa"
+      # }
+      # combined_results %>% filter(dataset == name & Mechanism == mech) %>% ggplot(., aes(x = real_miss_rate, y = Metric_2)) + 
+        # geom_line(aes(color = imputation), size = 1) + 
+        # geom_hline(yintercept = h, size = 1) + 
+        # #geom_text(aes(0,h,label = "G S", vjust = -1, hjust = 1, size = 18)) +
+        # labs(title  = toupper(name), x = "Missingness Rate", y = metric,  color = "Imputation method") + 
+        # theme_bw() + 
+        # theme(plot.title = element_text(size = 24, hjust = 0.5, face = 'bold'),
+      # legend.position = "bottom",
+      # legend.title = element_text(size = 16, face = 'bold'),
+      # legend.text = element_text(size = 14),
+      # axis.text = element_text(size = 18, face = 'bold'),
+      # axis.title = element_text(size = 18, face = 'bold')) #, legend.position = "none")
+      # filename <- paste(name, mech, sep = "-")
+      # ggsave(paste(filename, ".png", sep = ""), width = 9, height = 7)
+    # }
+  # }
+# }
 
-save_plots_time <- function(mechanisms, names){
+save_plots_time <- function(mechanisms, names, out_dir = "graphs"){
+  methods <- c("cca", "mean", "hotdeck", "regression", "mi")
+  cols <- c(cca = "#E69F00", mean = "#56B4E9", hotdeck = "#009E73",
+            regression = "#D55E00", mi = "#CC79A7")
+  ltys <- c(cca = "solid", mean = "dashed", hotdeck = "dotdash",
+            regression = "longdash", mi = "twodash")
+  shps <- c(cca = 16, mean = 17, hotdeck = 15, regression = 18, mi = 8)
+
   for (mech in mechanisms){
     for (name in names){
-      df_real_timings %>% filter(dataset == name & mechanism == mech) %>% ggplot(., aes(x = real, y = time)) + 
-        geom_line(aes(color = imputation), size = 1) + 
-        labs(title  = toupper(name), x = "Missingness Rate", y = "Time (s)") + 
-        theme_bw() + 
-        theme(plot.title = element_text(size = 24, hjust = 0.5, face = 'bold'), legend.position = "bottom", 
-              axis.text = element_text(size = 18, face = 'bold'), axis.title = element_text(size = 18, face = 'bold'))
-      filename <- paste(name, mech, "time", sep = "-")
-      ggsave(paste(filename, ".png", sep = ""), width = 9, height = 7)
+      plot_df <- df_real_timings %>% filter(dataset == name & mechanism == mech)
+
+      p <- ggplot(plot_df, aes(x = real, y = time)) +
+        geom_line(aes(color = imputation, linetype = imputation), linewidth = 1, alpha = 0.8) +
+        geom_point(aes(color = imputation, shape = imputation), size = 3, alpha = 0.8) +
+        scale_color_manual(values = cols, limits = methods) +
+        scale_linetype_manual(values = ltys, limits = methods) +
+        scale_shape_manual(values = shps, limits = methods) +
+        labs(title = toupper(name), x = "Missingness Rate", y = "Time (s)",
+             color = "Method", linetype = "Method", shape = "Method") +
+        theme_bw() +
+        theme(plot.title = element_text(size = 24, hjust = 0.5, face = 'bold'),
+              legend.position = "bottom",
+              legend.title = element_text(size = 16, face = 'bold'),
+              legend.text = element_text(size = 14),
+              legend.key.width = unit(1.5, "cm"),
+              axis.text = element_text(size = 18, face = 'bold'),
+              axis.title = element_text(size = 18, face = 'bold'))
+
+      ggsave(paste(name, "-", mech, "-time.png", sep = ""), plot = p, path = out_dir, width = 9, height = 7)
     }
   }
 }
+
+# save_plots_time <- function(mechanisms, names){
+  # for (mech in mechanisms){
+    # for (name in names){
+      # df_real_timings %>% filter(dataset == name & mechanism == mech) %>% ggplot(., aes(x = real, y = time)) + 
+        # geom_line(aes(color = imputation), size = 1) + 
+        # labs(title  = toupper(name), x = "Missingness Rate", y = "Time (s)", color = "Imputation method") + 
+        # theme_bw() + 
+        # theme(plot.title = element_text(size = 24, hjust = 0.5, face = 'bold'),
+      # legend.position = "bottom",
+      # legend.title = element_text(size = 16, face = 'bold'),
+      # legend.text = element_text(size = 14),
+      # axis.text = element_text(size = 18, face = 'bold'),
+      # axis.title = element_text(size = 18, face = 'bold'))
+      # filename <- paste(name, mech, "time", sep = "-")
+      # ggsave(paste(filename, ".png", sep = ""), width = 9, height = 7)
+    # }
+  # }
+# }
 
 
 save_plots <- function(mechanisms, names){
