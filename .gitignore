@@ -1,1 +1,1 @@
-echo "*.csv" >> .gitignore
+echo "/*.csv" >> .gitignore
