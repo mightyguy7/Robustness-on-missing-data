@@ -10,7 +10,7 @@ set.seed(123)
 log_output <- paste(Sys.time(), "INIT...")
 write.table(t(unlist(log_output)), "log.csv", sep = ",", quote = FALSE, row.names = FALSE, col.names = FALSE, append = TRUE)
 
-dataset_names <- c("asn")
+dataset_names <- c("superconductor")
 datasets <- list()
 for (i in seq_along(dataset_names)){
   df_name <- paste("Datasets/", dataset_names[i], ".csv", sep = "")
