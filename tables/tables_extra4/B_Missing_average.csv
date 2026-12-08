@@ -1,0 +1,5 @@
+"Dataset","Metric","Mean score (missing data)","Mean loss vs complete data","Cases with a result (of 60)"
+"concrete","R2",0.753,0.111,60
+"egs","R2",0.864,0.089,60
+"pendigits","Kappa",0.975,0.021,60
+"avila","Kappa",0.413,0.125,59

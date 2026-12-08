@@ -1,0 +1,5 @@
+"Dataset","Metric","svmRadial, complete data"
+"concrete","R2",0.864
+"egs","R2",0.953
+"pendigits","Kappa",0.996
+"avila","Kappa",0.538
