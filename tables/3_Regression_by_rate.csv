@@ -1,0 +1,5 @@
+"Missing rate","Baseline (Linear Regression / Random Forest)","rpart (Decision Tree)","svmRadial"
+0.05,0.72,0.582,0.854
+0.25,0.715,0.579,0.841
+0.5,0.707,0.551,0.801
+0.75,0.657,0.486,0.61

@@ -1,0 +1,3 @@
+"Problem type","Baseline (Linear Regression / Random Forest)","rpart (Decision Tree)","svmRadial"
+"Classification (Kappa)",0.741,0.518,0.607
+"Regression (R2)",0.701,0.552,0.783

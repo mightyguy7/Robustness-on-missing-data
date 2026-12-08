@@ -1,0 +1,7 @@
+"Dataset","Metric","Baseline (Linear Regression / Random Forest)","rpart (Decision Tree)","svmRadial"
+"superconductor","R2",0.737,0.649,0.854
+"asn","R2",0.507,0.309,0.769
+"ccp","R2",0.924,0.774,0.942
+"spambase","Kappa",0.78,0.592,0.707
+"magic","Kappa",0.727,0.454,0.689
+"pageblocks","Kappa",0.871,0.73,0.771
