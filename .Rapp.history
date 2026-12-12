@@ -1,0 +1,513 @@
+library(stringr); library(tidyverse); library(mice)#
+load("workspace_2/workspace.RData")            # your second workspace file#
+source("Imputation_ML.R")#
+source("ML_ranger.R")
+# =====================================================================#
+# compare_table.R#
+# One compact table: Baseline (lm / rf) vs Ranger#
+#   - Kappa     (classification datasets)#
+#   - R-squared (regression datasets)#
+# per imputation method and missing rate, plus the average.#
+# Values are averaged over mechanisms (MCAR/MAR/MNAR) and over datasets.#
+##
+# Put this file in the MAIN project folder (the one that contains the#
+# csv folder), set that folder as the working directory, then:#
+#     source("compare_table.R")#
+# =====================================================================#
+library(tidyverse)#
+#
+# ----------------------------- SETTINGS ------------------------------#
+csv_dir <- "/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data/comapre_csv"        # folder with the CSVs (spelling exactly as in your screenshot)#
+#
+base_files <- c(cca        = "ml_cca.csv",#
+                mean       = "ml_mean.csv",#
+                hotdeck    = "ml_hotdeck.csv",#
+                regression = "ml_regression.csv",#
+                mi         = "ml_mi.csv",#
+                gold       = "gold_standard_ml.csv")#
+#
+new_files  <- c(cca        = "ml_cca_ranger.csv",#
+                mean       = "ml_mean_ranger.csv",#
+                hotdeck    = "ml_hotdeck_ranger.csv",#
+                regression = "ml_regression_ranger.csv",#
+                mi         = "ml_mi_ranger.csv",#
+                gold       = "gold_standard_ranger.csv")#
+#
+model_names <- c("Baseline (lm/rf)", "Ranger")#
+ds <- c("concrete", "egs", "avila", "pendigits")   # datasets to include#
+# ---------------------------------------------------------------------#
+#
+nm_std <- c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+nm_mi  <- c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+#
+read_one <- function(f, method) {#
+  path <- file.path(csv_dir, f)#
+  if (!file.exists(path)) { message("Skipped (file not found): ", path); return(NULL) }#
+  if (method == "gold") {#
+    x <- read.csv(path, header = FALSE, na.strings = "-", col.names = paste0("V", 1:5))#
+    names(x) <- c("dataset", "Metric_1", "Metric_2", "ML_Type", "Time")#
+    x$Perc_Missing <- NA_real_                      # gold standard has no missing rate#
+  } else if (method == "mi") {#
+    # col.names forces 7 columns, so short failed rows ("...,-,-") cannot confuse the reader#
+    x <- read.csv(path, header = FALSE, na.strings = "-", sep = "_", col.names = paste0("V", 1:7))#
+    names(x) <- nm_mi#
+  } else {#
+    x <- read.csv(path, header = FALSE, na.strings = "-", col.names = paste0("V", 1:7))#
+    names(x) <- nm_std#
+  }#
+  x %>%#
+    filter(dataset %in% ds) %>%#
+    transmute(dataset, Method = method, ML_Type = as.character(ML_Type),#
+              Perc_Missing = as.numeric(Perc_Missing),#
+              value = suppressWarnings(as.numeric(Metric_2)))   # Kappa (classif.) or R2 (regression)#
+}#
+#
+load_set <- function(files, label) {#
+  out <- lapply(names(files), function(m) {#
+    x <- read_one(files[[m]], m)#
+    if (is.null(x)) NULL else mutate(x, Model = label)#
+  })#
+  bind_rows(out)#
+}#
+#
+all <- bind_rows(load_set(base_files, model_names[1]),#
+                 load_set(new_files,  model_names[2]))#
+#
+# Failed runs (written as "-") have no value; report them, then leave them out of the averages#
+cat("\nFailed / empty runs left out of the averages:\n")#
+print(as.data.frame(all %>% filter(is.na(value) & Method != "gold") %>% count(Model, Method)),#
+      row.names = FALSE)#
+#
+all <- all %>%#
+  filter(!is.na(value)) %>%#
+  mutate(Metric = ifelse(ML_Type == "classification", "Kappa", "R2"))#
+#
+rate_cols <- c("5%", "25%", "50%", "75%")#
+method_order <- c("cca", "mean", "hotdeck", "regression", "mi", "gold standard")#
+#
+# ---- imputation methods: average over mechanisms and datasets, per missing rate ----#
+tab <- all %>%#
+  filter(Method != "gold") %>%#
+  mutate(Rate = paste0(round(Perc_Missing * 100), "%")) %>%#
+  group_by(Metric, Method, Model, Rate) %>%#
+  summarise(v = mean(value, na.rm = TRUE), .groups = "drop") %>%#
+  pivot_wider(names_from = Rate, values_from = v) %>%#
+  select(Metric, Method, Model, any_of(rate_cols)) %>%#
+  mutate(Avg = rowMeans(across(any_of(rate_cols)), na.rm = TRUE))#
+#
+# ---- gold standard: one value per metric and model (does not depend on missing rate) ----#
+gold <- all %>%#
+  filter(Method == "gold") %>%#
+  group_by(Metric, Model) %>%#
+  summarise(Avg = mean(value, na.rm = TRUE), .groups = "drop") %>%#
+  mutate(Method = "gold standard",#
+         `5%` = Avg, `25%` = Avg, `50%` = Avg, `75%` = Avg) %>%#
+  select(Metric, Method, Model, all_of(rate_cols), Avg)#
+#
+final <- bind_rows(tab, gold) %>%#
+  mutate(Method = factor(Method, levels = method_order),#
+         Model  = factor(Model, levels = model_names)) %>%#
+  arrange(desc(Metric), Method, Model) %>%          # Kappa first, then R2#
+  mutate(across(all_of(c(rate_cols, "Avg")), ~ round(.x, 3)))#
+#
+cat("\n=== Baseline vs Ranger (average over mechanisms and datasets) ===\n")#
+print(as.data.frame(final), row.names = FALSE)#
+write.csv(final, file.path(csv_dir, "comparison_table.csv"), row.names = FALSE)#
+#
+# ---- short summary: Ranger minus Baseline (average over missing rates) ----#
+delta <- final %>%#
+  select(Metric, Method, Model, Avg) %>%#
+  pivot_wider(names_from = Model, values_from = Avg) %>%#
+  mutate(Diff = round(.data[[model_names[2]]] - .data[[model_names[1]]], 3))#
+cat("\n=== Difference in average (Ranger - Baseline; positive = Ranger better) ===\n")#
+print(as.data.frame(delta), row.names = FALSE)#
+#
+# ---- compact picture of the table ----#
+long <- final %>%#
+  pivot_longer(all_of(c(rate_cols, "Avg")), names_to = "Rate", values_to = "v") %>%#
+  mutate(Rate = factor(Rate, levels = c(rate_cols, "Avg")),#
+         Row  = paste(Method, Model, sep = " | "))#
+#
+p <- ggplot(long, aes(Rate, factor(Row, levels = rev(unique(Row))), fill = v)) +#
+  geom_tile(color = "white") +#
+  geom_text(aes(label = sprintf("%.3f", v)), size = 2.8) +#
+  facet_wrap(~ Metric, ncol = 1, scales = "free_y") +#
+  scale_fill_gradient(low = "#f4cccc", high = "#b6d7a8", na.value = "grey90") +#
+  labs(x = "Missing rate", y = NULL, fill = NULL,#
+       title = "Baseline vs Ranger: Kappa and R2") +#
+  theme_minimal(base_size = 9) +#
+  theme(panel.grid = element_blank(), legend.position = "none")#
+#
+ggsave(file.path(csv_dir, "comparison_table.png"), p, width = 6.5, height = 8, dpi = 200)#
+cat("\nSaved to", csv_dir, ": comparison_table.csv and comparison_table.png\n")
+# =====================================================================#
+# compare_table.R#
+# Compact table: Baseline (lm / rf) vs Ranger, PER DATASET#
+#   - Kappa     (classification datasets)#
+#   - R-squared (regression datasets)#
+# per imputation method and missing rate, plus the average.#
+# Values are averaged over the mechanisms (MCAR / MAR / MNAR).#
+##
+# Put this file in the MAIN project folder (the one that contains the#
+# csv folder), set that folder as the working directory, then:#
+#     source("compare_table.R")#
+# =====================================================================#
+library(tidyverse)#
+#
+# ----------------------------- SETTINGS ------------------------------#
+csv_dir <- "/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data/comapre_csv"        # folder with the CSVs (spelling exactly as in your folder)#
+#
+base_files <- c(cca        = "ml_cca.csv",#
+                mean       = "ml_mean.csv",#
+                hotdeck    = "ml_hotdeck.csv",#
+                regression = "ml_regression.csv",#
+                mi         = "ml_mi.csv",#
+                gold       = "gold_standard_ml.csv")#
+#
+new_files  <- c(cca        = "ml_cca_ranger.csv",#
+                mean       = "ml_mean_ranger.csv",#
+                hotdeck    = "ml_hotdeck_ranger.csv",#
+                regression = "ml_regression_ranger.csv",#
+                mi         = "ml_mi_ranger.csv",#
+                gold       = "gold_standard_ranger.csv")#
+#
+model_names <- c("Baseline (lm/rf)", "Ranger")#
+#
+# All ten datasets; only those present in BOTH the baseline and the ranger files are compared#
+ds <- c("asn", "avila", "ccp", "concrete", "egs", "magic",#
+        "pageblocks", "pendigits", "spambase", "superconductor")#
+#
+per_dataset <- TRUE      # TRUE = one block per dataset; FALSE = average everything together#
+# ---------------------------------------------------------------------#
+#
+nm_std <- c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+nm_mi  <- c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+#
+read_one <- function(f, method) {#
+  path <- file.path(csv_dir, f)#
+  if (!file.exists(path)) { message("Skipped (file not found): ", path); return(NULL) }#
+  if (method == "gold") {#
+    x <- read.csv(path, header = FALSE, na.strings = "-", col.names = paste0("V", 1:5))#
+    names(x) <- c("dataset", "Metric_1", "Metric_2", "ML_Type", "Time")#
+    x$Perc_Missing <- NA_real_                      # gold standard has no missing rate#
+  } else if (method == "mi") {#
+    # col.names forces 7 columns, so short failed rows ("...,-,-") cannot confuse the reader#
+    x <- read.csv(path, header = FALSE, na.strings = "-", sep = "_", col.names = paste0("V", 1:7))#
+    names(x) <- nm_mi#
+  } else {#
+    x <- read.csv(path, header = FALSE, na.strings = "-", col.names = paste0("V", 1:7))#
+    names(x) <- nm_std#
+  }#
+  x %>%#
+    filter(dataset %in% ds) %>%#
+    transmute(dataset = as.character(dataset), Method = method,#
+              ML_Type = as.character(ML_Type),#
+              Perc_Missing = as.numeric(Perc_Missing),#
+              value = suppressWarnings(as.numeric(Metric_2)))   # Kappa (classif.) or R2 (regression)#
+}#
+#
+load_set <- function(files, label) {#
+  out <- lapply(names(files), function(m) {#
+    x <- read_one(files[[m]], m)#
+    if (is.null(x)) NULL else mutate(x, Model = label)#
+  })#
+  bind_rows(out)#
+}#
+#
+all <- bind_rows(load_set(base_files, model_names[1]),#
+                 load_set(new_files,  model_names[2]))#
+#
+# ---- keep only datasets that exist for both models ----#
+in_base <- unique(all$dataset[all$Model == model_names[1]])#
+in_new  <- unique(all$dataset[all$Model == model_names[2]])#
+common  <- intersect(in_base, in_new)#
+dropped <- setdiff(union(in_base, in_new), common)#
+if (length(dropped)) message("Left out (not in both sets of files): ", paste(dropped, collapse = ", "))#
+cat("\nDatasets compared:", paste(common, collapse = ", "), "\n")#
+all <- all %>% filter(dataset %in% common)#
+#
+# ---- failed runs ("-") have no value: report them, then leave them out of the averages ----#
+cat("\nFailed / empty runs left out of the averages:\n")#
+failed <- all %>% filter(is.na(value) & Method != "gold") %>% count(dataset, Model, Method)#
+if (nrow(failed)) print(as.data.frame(failed), row.names = FALSE) else cat("none\n")#
+#
+all <- all %>%#
+  filter(!is.na(value)) %>%#
+  mutate(Metric = ifelse(ML_Type == "classification", "Kappa", "R2"))#
+#
+if (!per_dataset) all$dataset <- "all datasets"#
+#
+rate_cols <- c("5%", "25%", "50%", "75%")#
+method_order <- c("cca", "mean", "hotdeck", "regression", "mi", "gold standard")#
+#
+# ---- imputation methods: average over mechanisms, per dataset and missing rate ----#
+tab <- all %>%#
+  filter(Method != "gold") %>%#
+  mutate(Rate = paste0(round(Perc_Missing * 100), "%")) %>%#
+  group_by(dataset, Metric, Method, Model, Rate) %>%#
+  summarise(v = mean(value, na.rm = TRUE), .groups = "drop") %>%#
+  pivot_wider(names_from = Rate, values_from = v) %>%#
+  select(dataset, Metric, Method, Model, any_of(rate_cols)) %>%#
+  mutate(Avg = rowMeans(across(any_of(rate_cols)), na.rm = TRUE))#
+#
+# ---- gold standard: one value per dataset and model (does not depend on missing rate) ----#
+gold <- all %>%#
+  filter(Method == "gold") %>%#
+  group_by(dataset, Metric, Model) %>%#
+  summarise(Avg = mean(value, na.rm = TRUE), .groups = "drop") %>%#
+  mutate(Method = "gold standard",#
+         `5%` = Avg, `25%` = Avg, `50%` = Avg, `75%` = Avg) %>%#
+  select(dataset, Metric, Method, Model, all_of(rate_cols), Avg)#
+#
+final <- bind_rows(tab, gold) %>%#
+  mutate(Method = factor(Method, levels = method_order),#
+         Model  = factor(Model, levels = model_names)) %>%#
+  arrange(desc(Metric), dataset, Method, Model) %>%   # Kappa datasets first, then R2 datasets#
+  rename(Dataset = dataset) %>%#
+  mutate(across(all_of(c(rate_cols, "Avg")), ~ round(.x, 3)))#
+#
+cat("\n=== Baseline vs Ranger (average over mechanisms) ===\n")#
+print(as.data.frame(final), row.names = FALSE)#
+write.csv(final, file.path(csv_dir, "comparison_table.csv"), row.names = FALSE)#
+#
+# ---- short summary: Ranger minus Baseline (average over missing rates) ----#
+delta <- final %>%#
+  select(Dataset, Metric, Method, Model, Avg) %>%#
+  pivot_wider(names_from = Model, values_from = Avg) %>%#
+  mutate(Diff = round(.data[[model_names[2]]] - .data[[model_names[1]]], 3))#
+cat("\n=== Difference in average (Ranger - Baseline; positive = Ranger better) ===\n")#
+print(as.data.frame(delta), row.names = FALSE)#
+write.csv(delta, file.path(csv_dir, "comparison_difference.csv"), row.names = FALSE)#
+#
+# ---- compact picture of the table: one panel per dataset ----#
+long <- final %>%#
+  pivot_longer(all_of(c(rate_cols, "Avg")), names_to = "Rate", values_to = "v") %>%#
+  mutate(Rate  = factor(Rate, levels = c(rate_cols, "Avg")),#
+         Row   = paste(Method, Model, sep = " | "),#
+         Panel = factor(paste0(Dataset, " (", Metric, ")"),#
+                        levels = unique(paste0(Dataset, " (", Metric, ")"))))#
+#
+p <- ggplot(long, aes(Rate, factor(Row, levels = rev(unique(Row))), fill = v)) +#
+  geom_tile(color = "white") +#
+  geom_text(aes(label = sprintf("%.3f", v)), size = 2.4) +#
+  facet_wrap(~ Panel, ncol = 2, scales = "free_y") +#
+  scale_fill_gradient(low = "#f4cccc", high = "#b6d7a8", na.value = "grey90") +#
+  labs(x = "Missing rate", y = NULL, fill = NULL,#
+       title = "Baseline vs Ranger: Kappa / R2 per dataset") +#
+  theme_minimal(base_size = 8) +#
+  theme(panel.grid = element_blank(), legend.position = "none")#
+#
+n_panels <- n_distinct(long$Panel)#
+ggsave(file.path(csv_dir, "comparison_table.png"), p,#
+       width = 9, height = max(5, 3.2 * ceiling(n_panels / 2)), dpi = 200)#
+cat("\nSaved to", csv_dir, ": comparison_table.csv, comparison_difference.csv, comparison_table.png\n")
+# =====================================================================#
+# compare_table.R#
+# Compact table: Baseline (lm / rf) vs Ranger, PER DATASET#
+#   - Kappa     (classification datasets)#
+#   - R-squared (regression datasets)#
+# per imputation method and missing rate, plus the average.#
+# Values are averaged over the mechanisms (MCAR / MAR / MNAR).#
+##
+# Put this file in the MAIN project folder (the one that contains the#
+# csv folder), set that folder as the working directory, then:#
+#     source("compare_table.R")#
+# =====================================================================#
+library(tidyverse)#
+#
+# ----------------------------- SETTINGS ------------------------------#
+csv_dir <- "/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data/comapre_csv"        # folder with the CSVs (spelling exactly as in your folder)#
+#
+base_files <- c(cca        = "ml_cca.csv",#
+                mean       = "ml_mean.csv",#
+                hotdeck    = "ml_hotdeck.csv",#
+                regression = "ml_regression.csv",#
+                mi         = "ml_mi.csv",#
+                gold       = "gold_standard_ml.csv")#
+#
+new_files  <- c(cca        = "ml_cca_ranger.csv",#
+                mean       = "ml_mean_ranger.csv",#
+                hotdeck    = "ml_hotdeck_ranger.csv",#
+                regression = "ml_regression_ranger.csv",#
+                mi         = "ml_mi_ranger.csv",#
+                gold       = "gold_standard_ranger.csv")#
+#
+model_names <- c("Baseline (lm/rf)", "Ranger")#
+#
+# All ten datasets; only those present in BOTH the baseline and the ranger files are compared#
+ds <- c("asn", "avila", "ccp", "concrete", "egs", "magic",#
+        "pageblocks", "pendigits", "spambase", "superconductor")#
+#
+per_dataset <- TRUE      # TRUE = one block per dataset; FALSE = average everything together#
+# ---------------------------------------------------------------------#
+#
+nm_std <- c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+nm_mi  <- c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+#
+read_one <- function(f, method) {#
+  path <- file.path(csv_dir, f)#
+  if (!file.exists(path)) { message("Skipped (file not found): ", path); return(NULL) }#
+  if (method == "gold") {#
+    x <- read.csv(path, header = FALSE, na.strings = "-", col.names = paste0("V", 1:5))#
+    names(x) <- c("dataset", "Metric_1", "Metric_2", "ML_Type", "Time")#
+    x$Perc_Missing <- NA_real_                      # gold standard has no missing rate#
+  } else if (method == "mi") {#
+    # col.names forces 7 columns, so short failed rows ("...,-,-") cannot confuse the reader#
+    x <- read.csv(path, header = FALSE, na.strings = "-", sep = "_", col.names = paste0("V", 1:7))#
+    names(x) <- nm_mi#
+  } else {#
+    x <- read.csv(path, header = FALSE, na.strings = "-", col.names = paste0("V", 1:7))#
+    names(x) <- nm_std#
+  }#
+  x %>%#
+    filter(dataset %in% ds) %>%#
+    transmute(dataset = as.character(dataset), Method = method,#
+              ML_Type = as.character(ML_Type),#
+              Perc_Missing = as.numeric(Perc_Missing),#
+              value = suppressWarnings(as.numeric(Metric_2)))   # Kappa (classif.) or R2 (regression)#
+}#
+#
+load_set <- function(files, label) {#
+  out <- lapply(names(files), function(m) {#
+    x <- read_one(files[[m]], m)#
+    if (is.null(x)) NULL else mutate(x, Model = label)#
+  })#
+  bind_rows(out)#
+}#
+#
+all <- bind_rows(load_set(base_files, model_names[1]),#
+                 load_set(new_files,  model_names[2]))#
+#
+# ---- keep only datasets that exist for both models ----#
+in_base <- unique(all$dataset[all$Model == model_names[1]])#
+in_new  <- unique(all$dataset[all$Model == model_names[2]])#
+common  <- intersect(in_base, in_new)#
+dropped <- setdiff(union(in_base, in_new), common)#
+if (length(dropped)) message("Left out (not in both sets of files): ", paste(dropped, collapse = ", "))#
+cat("\nDatasets compared:", paste(common, collapse = ", "), "\n")#
+all <- all %>% filter(dataset %in% common)#
+#
+# ---- failed runs ("-") have no value: report them, then leave them out of the averages ----#
+cat("\nFailed / empty runs left out of the averages:\n")#
+failed <- all %>% filter(is.na(value) & Method != "gold") %>% count(dataset, Model, Method)#
+if (nrow(failed)) print(as.data.frame(failed), row.names = FALSE) else cat("none\n")#
+#
+all <- all %>%#
+  filter(!is.na(value)) %>%#
+  mutate(Metric = ifelse(ML_Type == "classification", "Kappa", "R2"))#
+#
+if (!per_dataset) all$dataset <- "all datasets"#
+#
+rate_cols <- c("5%", "25%", "50%", "75%")#
+method_order <- c("cca", "mean", "hotdeck", "regression", "mi", "gold standard")#
+#
+# ---- imputation methods: average over mechanisms, per dataset and missing rate ----#
+tab <- all %>%#
+  filter(Method != "gold") %>%#
+  mutate(Rate = paste0(round(Perc_Missing * 100), "%")) %>%#
+  group_by(dataset, Metric, Method, Model, Rate) %>%#
+  summarise(v = mean(value, na.rm = TRUE), .groups = "drop") %>%#
+  pivot_wider(names_from = Rate, values_from = v) %>%#
+  select(dataset, Metric, Method, Model, any_of(rate_cols)) %>%#
+  mutate(Avg = rowMeans(across(any_of(rate_cols)), na.rm = TRUE))#
+#
+# ---- gold standard: one value per dataset and model (does not depend on missing rate) ----#
+gold <- all %>%#
+  filter(Method == "gold") %>%#
+  group_by(dataset, Metric, Model) %>%#
+  summarise(Avg = mean(value, na.rm = TRUE), .groups = "drop") %>%#
+  mutate(Method = "gold standard",#
+         `5%` = Avg, `25%` = Avg, `50%` = Avg, `75%` = Avg) %>%#
+  select(dataset, Metric, Method, Model, all_of(rate_cols), Avg)#
+#
+final <- bind_rows(tab, gold) %>%#
+  mutate(Method = factor(Method, levels = method_order),#
+         Model  = factor(Model, levels = model_names)) %>%#
+  arrange(desc(Metric), dataset, Method, Model) %>%   # Kappa datasets first, then R2 datasets#
+  rename(Dataset = dataset) %>%#
+  mutate(across(all_of(c(rate_cols, "Avg")), ~ round(.x, 3)))#
+#
+cat("\n=== Baseline vs Ranger (average over mechanisms) ===\n")#
+print(as.data.frame(final), row.names = FALSE)#
+write.csv(final, file.path(csv_dir, "comparison_table.csv"), row.names = FALSE)#
+#
+# ---- short summary: Ranger minus Baseline (average over missing rates) ----#
+delta <- final %>%#
+  select(Dataset, Metric, Method, Model, Avg) %>%#
+  pivot_wider(names_from = Model, values_from = Avg) %>%#
+  mutate(Diff = round(.data[[model_names[2]]] - .data[[model_names[1]]], 3))#
+cat("\n=== Difference in average (Ranger - Baseline; positive = Ranger better) ===\n")#
+print(as.data.frame(delta), row.names = FALSE)#
+write.csv(delta, file.path(csv_dir, "comparison_difference.csv"), row.names = FALSE)#
+#
+# ---- actual (real) missing rate that the amputation produced, per dataset ----#
+# Source 1: `amputed_datasets` if it is loaded in this session (workspace loaded)#
+# Source 2: missingness_ratios_3.csv in the csv folder or the working directory#
+real_src <- NULL#
+if (exists("amputed_datasets")) {#
+  real_src <- do.call(rbind, lapply(names(amputed_datasets), function(n) {#
+    p <- strsplit(n, "_")[[1]]#
+    data.frame(dataset = p[1], mechanism = p[2], ideal = as.numeric(p[3]),#
+               real = mean(is.na(amputed_datasets[[n]])))#
+  }))#
+  cat("\nReal missing rates computed from amputed_datasets in this session.\n")#
+} else {#
+  for (f in c(file.path(csv_dir, "missingness_ratios_3.csv"), "missingness_ratios_3.csv")) {#
+    if (is.null(real_src) && file.exists(f)) {#
+      real_src <- read.csv(f, header = FALSE)#
+      names(real_src) <- c("dataset", "mechanism", "ideal", "real")#
+      cat("\nReal missing rates read from", f, "\n")#
+    }#
+  }#
+}#
+#
+if (is.null(real_src)) {#
+  message("Real missing rates skipped: load your workspace (needs `amputed_datasets`) ",#
+          "or put missingness_ratios_3.csv in ", csv_dir, ".")#
+} else {#
+  real_tab <- real_src %>%#
+    filter(dataset %in% common) %>%#
+    mutate(Rate = paste0(round(as.numeric(ideal) * 100), "%")) %>%#
+    group_by(Dataset = dataset, Rate) %>%#
+    summarise(v = round(mean(as.numeric(real), na.rm = TRUE) * 100, 1), .groups = "drop") %>%#
+    pivot_wider(names_from = Rate, values_from = v) %>%#
+    select(Dataset, any_of(rate_cols))#
+  cat("\n=== Actual missing rate in the data (%), average over mechanisms ===\n")#
+  cat("(columns = the target rate used in the tables above)\n")#
+  print(as.data.frame(real_tab), row.names = FALSE)#
+  write.csv(real_tab, file.path(csv_dir, "real_missing_rates.csv"), row.names = FALSE)#
+}#
+#
+# ---- compact picture of the table: one panel per dataset ----#
+long <- final %>%#
+  pivot_longer(all_of(c(rate_cols, "Avg")), names_to = "Rate", values_to = "v") %>%#
+  mutate(Rate  = factor(Rate, levels = c(rate_cols, "Avg")),#
+         Row   = paste(Method, Model, sep = " | "),#
+         Panel = factor(paste0(Dataset, " (", Metric, ")"),#
+                        levels = unique(paste0(Dataset, " (", Metric, ")"))))#
+#
+p <- ggplot(long, aes(Rate, factor(Row, levels = rev(unique(Row))), fill = v)) +#
+  geom_tile(color = "white") +#
+  geom_text(aes(label = sprintf("%.3f", v)), size = 2.4) +#
+  facet_wrap(~ Panel, ncol = 2, scales = "free_y") +#
+  scale_fill_gradient(low = "#f4cccc", high = "#b6d7a8", na.value = "grey90") +#
+  labs(x = "Missing rate", y = NULL, fill = NULL,#
+       title = "Baseline vs Ranger: Kappa / R2 per dataset") +#
+  theme_minimal(base_size = 8) +#
+  theme(panel.grid = element_blank(), legend.position = "none")#
+#
+n_panels <- n_distinct(long$Panel)#
+ggsave(file.path(csv_dir, "comparison_table.png"), p,#
+       width = 9, height = max(5, 3.2 * ceiling(n_panels / 2)), dpi = 200)#
+cat("\nSaved to", csv_dir, ": comparison_table.csv, comparison_difference.csv, real_missing_rates.csv (if available), comparison_table.png\n")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")
+e <- new.env()#
+load("workspace/workspace.RData", envir = e)
+ls(e)
+names(e$train_test$train)
+unique(sub("_.*", "", names(e$amputed_datasets)))
+rm(e)
+e <- new.env()#
+load("workspace_2/workspace.RData", envir = e)
+names(e$train_test$train)
+rm(e)

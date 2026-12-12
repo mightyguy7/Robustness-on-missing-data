@@ -1,0 +1,66 @@
+"Dataset","Metric","Method","Baseline (lm/rf)","Ranger","Diff"
+"asn","R2","cca",0.493,0.807,0.314
+"asn","R2","mean",0.502,0.795,0.293
+"asn","R2","hotdeck",0.45,0.651,0.201
+"asn","R2","regression",0.494,0.774,0.28
+"asn","R2","mi",0.492,0.766,0.274
+"asn","R2","gold standard",0.507,0.917,0.41
+"avila","R2","mi",0.719,NA,NA
+"ccp","R2","cca",0.918,0.959,0.041
+"ccp","R2","mean",0.899,0.944,0.045
+"ccp","R2","hotdeck",0.893,0.905,0.012
+"ccp","R2","regression",0.921,0.948,0.027
+"ccp","R2","mi",0.92,0.951,0.031
+"ccp","R2","gold standard",0.924,0.964,0.04
+"concrete","R2","cca",0.646,0.874,0.228
+"concrete","R2","mean",0.627,0.858,0.231
+"concrete","R2","hotdeck",0.588,0.763,0.175
+"concrete","R2","regression",0.641,0.833,0.192
+"concrete","R2","mi",0.642,0.871,0.229
+"concrete","R2","gold standard",0.654,0.927,0.273
+"egs","R2","cca",0.637,0.899,0.262
+"egs","R2","mean",0.637,0.914,0.277
+"egs","R2","hotdeck",0.632,0.847,0.215
+"egs","R2","regression",0.636,0.863,0.227
+"egs","R2","mi",0.636,0.881,0.245
+"egs","R2","gold standard",0.637,0.925,0.288
+"magic","R2","mi",0.684,NA,NA
+"pageblocks","R2","mi",0.831,NA,NA
+"pendigits","R2","mi",0.97,NA,NA
+"spambase","R2","mi",0.743,NA,NA
+"superconductor","R2","cca",0.735,0.909,0.174
+"superconductor","R2","mean",0.716,0.909,0.193
+"superconductor","R2","hotdeck",0.699,NA,NA
+"superconductor","R2","regression",0.698,NA,NA
+"superconductor","R2","mi",0.711,NA,NA
+"superconductor","R2","gold standard",0.737,0.928,0.191
+"avila","Kappa","cca",0.806,0.806,0
+"avila","Kappa","mean",0.779,0.779,0
+"avila","Kappa","hotdeck",0.707,0.707,0
+"avila","Kappa","regression",0.748,0.748,0
+"avila","Kappa","mi",NA,0.72,NA
+"avila","Kappa","gold standard",0.932,0.931,-0.001
+"magic","Kappa","cca",0.711,0.711,0
+"magic","Kappa","mean",0.709,0.703,-0.006
+"magic","Kappa","hotdeck",0.644,0.63,-0.014
+"magic","Kappa","regression",0.664,0.661,-0.003
+"magic","Kappa","mi",NA,0.682,NA
+"magic","Kappa","gold standard",0.727,0.729,0.002
+"pageblocks","Kappa","cca",0.829,0.821,-0.008
+"pageblocks","Kappa","mean",0.833,0.834,0.001
+"pageblocks","Kappa","hotdeck",0.763,0.734,-0.029
+"pageblocks","Kappa","regression",0.796,0.797,0.001
+"pageblocks","Kappa","mi",NA,0.832,NA
+"pageblocks","Kappa","gold standard",0.871,0.867,-0.004
+"pendigits","Kappa","cca",0.981,0.981,0
+"pendigits","Kappa","mean",0.978,0.978,0
+"pendigits","Kappa","hotdeck",0.976,0.976,0
+"pendigits","Kappa","regression",0.972,0.972,0
+"pendigits","Kappa","mi",NA,0.971,NA
+"pendigits","Kappa","gold standard",0.989,0.989,0
+"spambase","Kappa","cca",0.742,0.753,0.011
+"spambase","Kappa","mean",0.734,0.746,0.012
+"spambase","Kappa","hotdeck",0.694,0.669,-0.025
+"spambase","Kappa","regression",0.736,0.742,0.006
+"spambase","Kappa","mi",NA,0.746,NA
+"spambase","Kappa","gold standard",0.78,NA,NA

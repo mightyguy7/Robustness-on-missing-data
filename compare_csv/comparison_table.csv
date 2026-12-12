@@ -1,0 +1,117 @@
+"Dataset","Metric","Method","Model","5%","25%","50%","75%","Avg"
+"asn","R2","cca","Baseline (lm/rf)",0.506,0.504,0.504,0.46,0.493
+"asn","R2","cca","Ranger",0.91,0.884,0.855,0.579,0.807
+"asn","R2","mean","Baseline (lm/rf)",0.507,0.506,0.507,0.49,0.502
+"asn","R2","mean","Ranger",0.907,0.877,0.832,0.566,0.795
+"asn","R2","hotdeck","Baseline (lm/rf)",0.506,0.499,0.488,0.305,0.45
+"asn","R2","hotdeck","Ranger",0.895,0.83,0.654,0.224,0.651
+"asn","R2","regression","Baseline (lm/rf)",0.507,0.506,0.501,0.464,0.494
+"asn","R2","regression","Ranger",0.903,0.866,0.799,0.528,0.774
+"asn","R2","mi","Baseline (lm/rf)",0.506,0.506,0.502,0.453,0.492
+"asn","R2","mi","Ranger",0.906,0.864,0.787,0.508,0.766
+"asn","R2","gold standard","Baseline (lm/rf)",0.507,0.507,0.507,0.507,0.507
+"asn","R2","gold standard","Ranger",0.917,0.917,0.917,0.917,0.917
+"avila","R2","mi","Baseline (lm/rf)",0.92,0.851,0.637,0.467,0.719
+"ccp","R2","cca","Baseline (lm/rf)",0.924,0.924,0.924,0.899,0.918
+"ccp","R2","cca","Ranger",0.964,0.961,0.954,NA,0.959
+"ccp","R2","mean","Baseline (lm/rf)",0.924,0.914,0.898,0.86,0.899
+"ccp","R2","mean","Ranger",0.963,0.958,0.952,0.903,0.944
+"ccp","R2","hotdeck","Baseline (lm/rf)",0.922,0.904,0.889,0.859,0.893
+"ccp","R2","hotdeck","Ranger",0.958,0.934,0.899,0.831,0.905
+"ccp","R2","regression","Baseline (lm/rf)",0.924,0.924,0.924,0.91,0.921
+"ccp","R2","regression","Ranger",0.963,0.959,0.949,0.923,0.948
+"ccp","R2","mi","Baseline (lm/rf)",0.924,0.924,0.924,0.908,0.92
+"ccp","R2","mi","Ranger",0.964,0.96,0.953,0.926,0.951
+"ccp","R2","gold standard","Baseline (lm/rf)",0.924,0.924,0.924,0.924,0.924
+"ccp","R2","gold standard","Ranger",0.964,0.964,0.964,0.964,0.964
+"concrete","R2","cca","Baseline (lm/rf)",0.654,0.648,0.649,0.634,0.646
+"concrete","R2","cca","Ranger",0.925,0.909,0.877,0.785,0.874
+"concrete","R2","mean","Baseline (lm/rf)",0.651,0.633,0.621,0.602,0.627
+"concrete","R2","mean","Ranger",0.92,0.907,0.858,0.748,0.858
+"concrete","R2","hotdeck","Baseline (lm/rf)",0.648,0.619,0.603,0.48,0.588
+"concrete","R2","hotdeck","Ranger",0.919,0.863,0.739,0.532,0.763
+"concrete","R2","regression","Baseline (lm/rf)",0.653,0.643,0.628,0.64,0.641
+"concrete","R2","regression","Ranger",0.915,0.888,0.835,0.695,0.833
+"concrete","R2","mi","Baseline (lm/rf)",0.654,0.647,0.641,0.628,0.642
+"concrete","R2","mi","Ranger",0.923,0.902,0.868,0.792,0.871
+"concrete","R2","gold standard","Baseline (lm/rf)",0.654,0.654,0.654,0.654,0.654
+"concrete","R2","gold standard","Ranger",0.927,0.927,0.927,0.927,0.927
+"egs","R2","cca","Baseline (lm/rf)",0.637,0.637,0.636,0.636,0.637
+"egs","R2","cca","Ranger",0.925,0.914,0.899,0.86,0.899
+"egs","R2","mean","Baseline (lm/rf)",0.637,0.637,0.636,0.636,0.637
+"egs","R2","mean","Ranger",0.924,0.925,0.916,0.89,0.914
+"egs","R2","hotdeck","Baseline (lm/rf)",0.637,0.635,0.632,0.621,0.632
+"egs","R2","hotdeck","Ranger",0.922,0.905,0.844,0.718,0.847
+"egs","R2","regression","Baseline (lm/rf)",0.637,0.637,0.636,0.636,0.636
+"egs","R2","regression","Ranger",0.926,0.91,0.861,0.753,0.863
+"egs","R2","mi","Baseline (lm/rf)",0.637,0.636,0.636,0.636,0.636
+"egs","R2","mi","Ranger",0.926,0.917,0.88,0.803,0.881
+"egs","R2","gold standard","Baseline (lm/rf)",0.637,0.637,0.637,0.637,0.637
+"egs","R2","gold standard","Ranger",0.925,0.925,0.925,0.925,0.925
+"magic","R2","mi","Baseline (lm/rf)",0.723,0.701,0.68,0.633,0.684
+"pageblocks","R2","mi","Baseline (lm/rf)",0.857,0.861,0.835,0.771,0.831
+"pendigits","R2","mi","Baseline (lm/rf)",0.989,0.984,0.97,0.938,0.97
+"spambase","R2","mi","Baseline (lm/rf)",0.772,0.761,0.742,0.699,0.743
+"superconductor","R2","cca","Baseline (lm/rf)",0.737,0.737,0.735,0.73,0.735
+"superconductor","R2","cca","Ranger",0.926,0.92,0.906,0.883,0.909
+"superconductor","R2","mean","Baseline (lm/rf)",0.733,0.723,0.715,0.694,0.716
+"superconductor","R2","mean","Ranger",0.926,0.92,0.906,0.885,0.909
+"superconductor","R2","hotdeck","Baseline (lm/rf)",0.73,0.716,0.697,0.651,0.699
+"superconductor","R2","regression","Baseline (lm/rf)",0.726,0.712,0.689,0.665,0.698
+"superconductor","R2","mi","Baseline (lm/rf)",0.73,0.719,0.709,0.686,0.711
+"superconductor","R2","gold standard","Baseline (lm/rf)",0.737,0.737,0.737,0.737,0.737
+"superconductor","R2","gold standard","Ranger",0.928,0.928,0.928,0.928,0.928
+"avila","Kappa","cca","Baseline (lm/rf)",0.925,0.889,0.814,0.595,0.806
+"avila","Kappa","cca","Ranger",0.925,0.889,0.814,0.595,0.806
+"avila","Kappa","mean","Baseline (lm/rf)",0.923,0.855,0.758,0.58,0.779
+"avila","Kappa","mean","Ranger",0.923,0.855,0.758,0.58,0.779
+"avila","Kappa","hotdeck","Baseline (lm/rf)",0.915,0.858,0.686,0.369,0.707
+"avila","Kappa","hotdeck","Ranger",0.915,0.858,0.686,0.369,0.707
+"avila","Kappa","regression","Baseline (lm/rf)",0.929,0.868,0.725,0.472,0.748
+"avila","Kappa","regression","Ranger",0.929,0.868,0.725,0.472,0.748
+"avila","Kappa","mi","Ranger",0.922,0.853,0.644,0.462,0.72
+"avila","Kappa","gold standard","Baseline (lm/rf)",0.932,0.932,0.932,0.932,0.932
+"avila","Kappa","gold standard","Ranger",0.931,0.931,0.931,0.931,0.931
+"magic","Kappa","cca","Baseline (lm/rf)",0.729,0.722,0.714,0.677,0.711
+"magic","Kappa","cca","Ranger",0.729,0.722,0.713,0.68,0.711
+"magic","Kappa","mean","Baseline (lm/rf)",0.728,0.721,0.711,0.676,0.709
+"magic","Kappa","mean","Ranger",0.728,0.714,0.7,0.67,0.703
+"magic","Kappa","hotdeck","Baseline (lm/rf)",0.727,0.711,0.661,0.479,0.644
+"magic","Kappa","hotdeck","Ranger",0.728,0.708,0.659,0.426,0.63
+"magic","Kappa","regression","Baseline (lm/rf)",0.719,0.694,0.656,0.588,0.664
+"magic","Kappa","regression","Ranger",0.721,0.692,0.65,0.579,0.661
+"magic","Kappa","mi","Ranger",0.722,0.702,0.676,0.63,0.682
+"magic","Kappa","gold standard","Baseline (lm/rf)",0.727,0.727,0.727,0.727,0.727
+"magic","Kappa","gold standard","Ranger",0.729,0.729,0.729,0.729,0.729
+"pageblocks","Kappa","cca","Baseline (lm/rf)",0.854,0.856,0.838,0.768,0.829
+"pageblocks","Kappa","cca","Ranger",0.838,0.852,0.827,0.768,0.821
+"pageblocks","Kappa","mean","Baseline (lm/rf)",0.852,0.852,0.847,0.78,0.833
+"pageblocks","Kappa","mean","Ranger",0.853,0.865,0.838,0.78,0.834
+"pageblocks","Kappa","hotdeck","Baseline (lm/rf)",0.845,0.844,0.77,0.591,0.763
+"pageblocks","Kappa","hotdeck","Ranger",0.845,0.851,0.75,0.492,0.734
+"pageblocks","Kappa","regression","Baseline (lm/rf)",0.832,0.84,0.797,0.713,0.796
+"pageblocks","Kappa","regression","Ranger",0.844,0.843,0.789,0.71,0.797
+"pageblocks","Kappa","mi","Ranger",0.862,0.868,0.829,0.769,0.832
+"pageblocks","Kappa","gold standard","Baseline (lm/rf)",0.871,0.871,0.871,0.871,0.871
+"pageblocks","Kappa","gold standard","Ranger",0.867,0.867,0.867,0.867,0.867
+"pendigits","Kappa","cca","Baseline (lm/rf)",0.988,0.985,0.982,0.969,0.981
+"pendigits","Kappa","cca","Ranger",0.988,0.985,0.982,0.969,0.981
+"pendigits","Kappa","mean","Baseline (lm/rf)",0.989,0.985,0.979,0.961,0.978
+"pendigits","Kappa","mean","Ranger",0.989,0.985,0.979,0.961,0.978
+"pendigits","Kappa","hotdeck","Baseline (lm/rf)",0.99,0.987,0.974,0.955,0.976
+"pendigits","Kappa","hotdeck","Ranger",0.99,0.987,0.974,0.955,0.976
+"pendigits","Kappa","regression","Baseline (lm/rf)",0.988,0.983,0.97,0.947,0.972
+"pendigits","Kappa","regression","Ranger",0.988,0.983,0.97,0.947,0.972
+"pendigits","Kappa","mi","Ranger",0.989,0.983,0.971,0.941,0.971
+"pendigits","Kappa","gold standard","Baseline (lm/rf)",0.989,0.989,0.989,0.989,0.989
+"pendigits","Kappa","gold standard","Ranger",0.989,0.989,0.989,0.989,0.989
+"spambase","Kappa","cca","Baseline (lm/rf)",0.771,0.757,0.738,0.704,0.742
+"spambase","Kappa","cca","Ranger",0.78,0.764,0.751,0.717,0.753
+"spambase","Kappa","mean","Baseline (lm/rf)",0.763,0.75,0.731,0.694,0.734
+"spambase","Kappa","mean","Ranger",0.777,0.758,0.748,0.703,0.746
+"spambase","Kappa","hotdeck","Baseline (lm/rf)",0.762,0.747,0.704,0.565,0.694
+"spambase","Kappa","hotdeck","Ranger",0.774,0.731,0.684,0.485,0.669
+"spambase","Kappa","regression","Baseline (lm/rf)",0.771,0.753,0.739,0.683,0.736
+"spambase","Kappa","regression","Ranger",0.768,0.761,0.738,0.702,0.742
+"spambase","Kappa","mi","Ranger",0.779,0.759,0.748,0.696,0.746
+"spambase","Kappa","gold standard","Baseline (lm/rf)",0.78,0.78,0.78,0.78,0.78
