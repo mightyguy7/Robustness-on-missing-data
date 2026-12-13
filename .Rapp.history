@@ -602,3 +602,91 @@ ml_all(pick(imputed_datasets_hotdeck, target), df_test_list = tt, filename = "ml
 ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_recheck")#
 ensemble_ml(pick(imputed_datasets_mi, target), test_dfs = tt, filename = "ml_mi_recheck")#
 ml_all(train_test$train[target], df_test_list = tt, filename = "gold_standard_ml_recheck")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")
+library(tidyverse)#
+library(stringr)#
+library(caret)#
+library(kernlab)#
+#
+# 1. Load workspace_2 (contains egs) and source scripts afterward#
+load("workspace_2/workspace.RData")#
+source("Imputation_ML.R")#
+source("ML.R")#
+#
+target <- "egs"#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# 2. Remove any existing egs rows from the svmRadial CSVs to prevent duplicates#
+svm_files <- c("ml_cca_svmRadial.csv", "ml_mean_svmRadial.csv", "ml_hotdeck_svmRadial.csv",#
+               "ml_regression_svmRadial.csv", "ml_mi_svmRadial.csv", "gold_standard_ml_svmRadial.csv")#
+for (f in svm_files) {#
+  if (file.exists(f)) {#
+    lines <- readLines(f)#
+    writeLines(lines[!grepl("^egs(,|_)", lines)], f)#
+  }#
+}#
+#
+# 3. Ensure multiple imputation (mi) datasets exist for egs#
+if (!exists("imputed_datasets_mi") || length(pick(imputed_datasets_mi, target)) == 0) {#
+  set.seed(123)#
+  sub_amp <- pick(amputed_datasets, target)#
+  imputed_datasets_mi <- impute_dfs(sub_amp, "mi")#
+  if (is.null(names(imputed_datasets_mi))) names(imputed_datasets_mi) <- names(sub_amp)#
+}#
+#
+# 4. Run svmRadial ONLY on egs across all 5 imputation methods + gold standard#
+reg_method <- "svmRadial"#
+tt <- train_test$test[target]#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target),        df_test_list = tt, filename = "ml_cca_svmRadial")#
+ml_all(pick(imputed_datasets_mean, target),       df_test_list = tt, filename = "ml_mean_svmRadial")#
+ml_all(pick(imputed_datasets_hotdeck, target),    df_test_list = tt, filename = "ml_hotdeck_svmRadial")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_svmRadial")#
+ensemble_ml(pick(imputed_datasets_mi, target),    test_dfs = tt,     filename = "ml_mi_svmRadial")#
+ml_all(train_test$train[target],                  df_test_list = tt, filename = "gold_standard_ml_svmRadial")
+clear
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(stringr)#
+library(caret)#
+library(kernlab)#
+#
+# 1. Load workspace_2 (contains egs) and source scripts afterward#
+load("workspace_2/workspace.RData")#
+source("Imputation_ML.R")#
+source("ML.R")#
+#
+target <- "egs"#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# 2. Remove any existing egs rows from the svmRadial CSVs to prevent duplicates#
+svm_files <- c("ml_cca_svmRadial.csv", "ml_mean_svmRadial.csv", "ml_hotdeck_svmRadial.csv",#
+               "ml_regression_svmRadial.csv", "ml_mi_svmRadial.csv", "gold_standard_ml_svmRadial.csv")#
+for (f in svm_files) {#
+  if (file.exists(f)) {#
+    lines <- readLines(f)#
+    writeLines(lines[!grepl("^egs(,|_)", lines)], f)#
+  }#
+}#
+#
+# 3. Ensure multiple imputation (mi) datasets exist for egs#
+if (!exists("imputed_datasets_mi") || length(pick(imputed_datasets_mi, target)) == 0) {#
+  set.seed(123)#
+  sub_amp <- pick(amputed_datasets, target)#
+  imputed_datasets_mi <- impute_dfs(sub_amp, "mi")#
+  if (is.null(names(imputed_datasets_mi))) names(imputed_datasets_mi) <- names(sub_amp)#
+}#
+#
+# 4. Run svmRadial ONLY on egs across all 5 imputation methods + gold standard#
+reg_method <- "svmRadial"#
+tt <- train_test$test[target]#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target),        df_test_list = tt, filename = "ml_cca_svmRadial")#
+ml_all(pick(imputed_datasets_mean, target),       df_test_list = tt, filename = "ml_mean_svmRadial")#
+ml_all(pick(imputed_datasets_hotdeck, target),    df_test_list = tt, filename = "ml_hotdeck_svmRadial")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_svmRadial")#
+ensemble_ml(pick(imputed_datasets_mi, target),    test_dfs = tt,     filename = "ml_mi_svmRadial")#
+ml_all(train_test$train[target],                  df_test_list = tt, filename = "gold_standard_ml_svmRadial")

@@ -89,10 +89,6 @@ ml_classification <- function(train.data, test.data) {
   library(rpart)
   library(doParallel)
   
-  # train_index <- sample(1:nrow(datasets$spambase), 0.7 * nrow(datasets$spambase))
-  # train.data <- datasets$spambase[train_index, ]
-  # test.data <- datasets$spambase[-train_index, ]
-  # 
   train_method = "rf"
   
   n_cores <- detectCores()
@@ -127,11 +123,9 @@ ml_regression <- function(train.data, test.data){
   library(doParallel)
   library(kernlab)
   
-  # print(tail(test.data), 5)
-  train_method <- "svmRadial"
+  train_method <- if (exists("reg_method")) reg_method else "rpart"
   n <- names(train.data)
   f <- as.formula(paste("Output ~", paste(n[!n %in% "Output"], collapse = " + ")))
-  #f <- reformulate(setdiff(colnames(train.data), "Output"), response="Output")
   
   n_cores <- detectCores()
   cl <- makeCluster(n_cores%/%2)
@@ -161,8 +155,11 @@ ensemble_ml <- function(df_list, test_dfs, filename){
   library(randomForest)
   library(caret)
   library(psych)
+  library(rpart)
   library(doParallel)
   library(kernlab)
+  
+  reg_algo <- if (exists("reg_method")) reg_method else "rpart"
   
   for (i in 1:length(df_list)){
     df_name <- str_extract(names(df_list)[[i]], "[a-z]+")
@@ -217,7 +214,6 @@ ensemble_ml <- function(df_list, test_dfs, filename){
           
           predictions[[j]] <- predict(fit, df_test)
           print(paste("Prediction ", j, ": ", sep = ""))
-          #print(predictions[[j]][1:400])
         }
       }
       else {
@@ -230,7 +226,7 @@ ensemble_ml <- function(df_list, test_dfs, filename){
         print(paste("Number of cores in use:", getDoParWorkers(), sep = " "))
         
         fit <- train(
-          f, data = df_train, method = "svmRadial",
+          f, data = df_train, method = reg_algo,
           preProcess = c("center", "scale"),
           trControl = trainControl("cv", number = 10, allowParallel = TRUE),
           tuneLength = 5
