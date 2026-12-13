@@ -1,6 +1,9 @@
 library(caret)
 library(e1071)
 library(rpart)
+library(dplyr)
+library(stringr)
+library(kernlab)   # required by caret's svmRadial
 
 
 ml_all <- function(df_list, indices=NULL, filename, df_test_list = NULL){
@@ -122,9 +125,10 @@ ml_classification <- function(train.data, test.data) {
 ml_regression <- function(train.data, test.data){
   library(rpart)
   library(doParallel)
+  library(kernlab)
   
   # print(tail(test.data), 5)
-  train_method <- "lm"
+  train_method <- "svmRadial"
   n <- names(train.data)
   f <- as.formula(paste("Output ~", paste(n[!n %in% "Output"], collapse = " + ")))
   #f <- reformulate(setdiff(colnames(train.data), "Output"), response="Output")
@@ -136,6 +140,8 @@ ml_regression <- function(train.data, test.data){
   
   fit <- train(
     f, data = train.data, method = train_method,
+    preProcess = c("center", "scale"),
+    tuneLength = 5,
     trControl = trainControl("cv", number = 10, allowParallel = T)
   )
   
@@ -156,6 +162,7 @@ ensemble_ml <- function(df_list, test_dfs, filename){
   library(caret)
   library(psych)
   library(doParallel)
+  library(kernlab)
   
   for (i in 1:length(df_list)){
     df_name <- str_extract(names(df_list)[[i]], "[a-z]+")
@@ -223,9 +230,10 @@ ensemble_ml <- function(df_list, test_dfs, filename){
         print(paste("Number of cores in use:", getDoParWorkers(), sep = " "))
         
         fit <- train(
-          f, data = df_train, method = "lm",
+          f, data = df_train, method = "svmRadial",
+          preProcess = c("center", "scale"),
           trControl = trainControl("cv", number = 10, allowParallel = TRUE),
-          tuneLength = 10
+          tuneLength = 5
         )
         
         stopCluster(cl)

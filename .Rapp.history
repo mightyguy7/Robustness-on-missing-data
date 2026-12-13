@@ -501,13 +501,104 @@ ggsave(file.path(csv_dir, "comparison_table.png"), p,#
        width = 9, height = max(5, 3.2 * ceiling(n_panels / 2)), dpi = 200)#
 cat("\nSaved to", csv_dir, ": comparison_table.csv, comparison_difference.csv, real_missing_rates.csv (if available), comparison_table.png\n")
 setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")
-e <- new.env()#
-load("workspace/workspace.RData", envir = e)
-ls(e)
-names(e$train_test$train)
-unique(sub("_.*", "", names(e$amputed_datasets)))
-rm(e)
-e <- new.env()#
-load("workspace_2/workspace.RData", envir = e)
-names(e$train_test$train)
-rm(e)
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+# 1. Load the workspace containing avila and pendigits, plus required scripts#
+load("workspace_2/workspace.RData")#
+source("Imputation_ML.R")#
+source("ML.R")#
+#
+target <- c("avila", "pendigits")#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# 2. Remove any existing avila or pendigits rows so no duplicates are created#
+csv_files <- c("ml_cca.csv", "ml_mean.csv", "ml_hotdeck.csv",#
+               "ml_regression.csv", "ml_mi.csv", "gold_standard_ml.csv")#
+for (f in csv_files) {#
+  if (file.exists(f)) {#
+    lines <- readLines(f)#
+    writeLines(lines[!grepl("^(avila|pendigits)(,|_)", lines)], f)#
+  }#
+}#
+#
+# 3. Ensure multiple imputation (mi) datasets exist for avila and pendigits#
+if (!exists("imputed_datasets_mi") || length(pick(imputed_datasets_mi, target)) == 0) {#
+  set.seed(123)#
+  imputed_datasets_mi <- impute_dfs(amputed_datasets, "mi")#
+  if (is.null(names(imputed_datasets_mi))) names(imputed_datasets_mi) <- names(amputed_datasets)#
+  save.image("workspace_2/workspace.RData")#
+}#
+#
+# 4. Run the base-paper Random Forest ("rf") model across all 5 methods + gold standard#
+cls_method <- "rf"#
+tt <- train_test$test#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target), df_test_list = tt, filename = "ml_cca_recheck")#
+ml_all(pick(imputed_datasets_mean, target), df_test_list = tt, filename = "ml_mean_recheck")#
+ml_all(pick(imputed_datasets_hotdeck, target), df_test_list = tt, filename = "ml_hotdeck_recheck")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_recheck")#
+ensemble_ml(pick(imputed_datasets_mi, target), test_dfs = tt, filename = "ml_mi_recheck")#
+ml_all(train_test$train[target], df_test_list = tt, filename = "gold_standard_ml_recheck")
+library(stringr)#
+library(caret)
+recheck_files <- c("ml_cca_recheck.csv", "ml_mean_recheck.csv", "ml_hotdeck_recheck.csv",#
+                   "ml_regression_recheck.csv", "ml_mi_recheck.csv", "gold_standard_ml_recheck.csv")#
+file.remove(recheck_files[file.exists(recheck_files)])
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(stringr)#
+library(caret)#
+#
+load("workspace_2/workspace.RData")#
+source("Imputation_ML.R")#
+source("ML.R")#
+#
+target <- c("avila", "pendigits")#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# 1. Remove any existing *_recheck.csv files so no duplicates are created#
+recheck_files <- c("ml_cca_recheck.csv", "ml_mean_recheck.csv", "ml_hotdeck_recheck.csv",#
+                   "ml_regression_recheck.csv", "ml_mi_recheck.csv", "gold_standard_ml_recheck.csv")#
+file.remove(recheck_files[file.exists(recheck_files)])#
+#
+# 2. Run multiple imputation (mi) ONLY on avila and pendigits if not already present#
+if (!exists("imputed_datasets_mi") || length(pick(imputed_datasets_mi, target)) == 0) {#
+  set.seed(123)#
+  sub_amp <- pick(amputed_datasets, target)#
+  imputed_datasets_mi <- impute_dfs(sub_amp, "mi")#
+  if (is.null(names(imputed_datasets_mi))) names(imputed_datasets_mi) <- names(sub_amp)#
+}#
+#
+# 3. Run Random Forest ("rf") ONLY on avila and pendigits and save to *_recheck.csv#
+cls_method <- "rf"#
+tt <- train_test$test[target]#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target), df_test_list = tt, filename = "ml_cca_recheck")#
+ml_all(pick(imputed_datasets_mean, target), df_test_list = tt, filename = "ml_mean_recheck")#
+ml_all(pick(imputed_datasets_hotdeck, target), df_test_list = tt, filename = "ml_hotdeck_recheck")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_recheck")#
+ensemble_ml(pick(imputed_datasets_mi, target), test_dfs = tt, filename = "ml_mi_recheck")#
+ml_all(train_test$train[target], df_test_list = tt, filename = "gold_standard_ml_recheck")
+print(targets)
+rint(target)
+print(target)
+library(tidyverse)#
+#
+# 1. Remove any partial *_recheck.csv files#
+recheck_files <- c("ml_cca_recheck.csv", "ml_mean_recheck.csv", "ml_hotdeck_recheck.csv",#
+                   "ml_regression_recheck.csv", "ml_mi_recheck.csv", "gold_standard_ml_recheck.csv")#
+file.remove(recheck_files[file.exists(recheck_files)])#
+#
+# 2. Re-run Random Forest ("rf") on avila and pendigits#
+cls_method <- "rf"#
+tt <- train_test$test[target]#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target), df_test_list = tt, filename = "ml_cca_recheck")#
+ml_all(pick(imputed_datasets_mean, target), df_test_list = tt, filename = "ml_mean_recheck")#
+ml_all(pick(imputed_datasets_hotdeck, target), df_test_list = tt, filename = "ml_hotdeck_recheck")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_recheck")#
+ensemble_ml(pick(imputed_datasets_mi, target), test_dfs = tt, filename = "ml_mi_recheck")#
+ml_all(train_test$train[target], df_test_list = tt, filename = "gold_standard_ml_recheck")
