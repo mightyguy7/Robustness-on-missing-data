@@ -690,3 +690,1594 @@ ml_all(pick(imputed_datasets_hotdeck, target),    df_test_list = tt, filename = 
 ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_svmRadial")#
 ensemble_ml(pick(imputed_datasets_mi, target),    test_dfs = tt,     filename = "ml_mi_svmRadial")#
 ml_all(train_test$train[target],                  df_test_list = tt, filename = "gold_standard_ml_svmRadial")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(stringr)#
+library(caret)#
+library(rpart)#
+#
+# 1. Load workspace_2 (contains egs) and source updated scripts afterward#
+load("workspace_2/workspace.RData")#
+source("Imputation_ML.R")#
+source("ML.R")#
+#
+target <- "egs"#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# 2. Remove any existing egs rows from the rpart CSVs to prevent duplicates#
+rpart_files <- c("ml_cca_rpart.csv", "ml_mean_rpart.csv", "ml_hotdeck_rpart.csv",#
+                 "ml_regression_rpart.csv", "ml_mi_rpart.csv", "gold_standard_ml_rpart.csv")#
+for (f in rpart_files) {#
+  if (file.exists(f)) {#
+    lines <- readLines(f)#
+    writeLines(lines[!grepl("^egs(,|_)", lines)], f)#
+  }#
+}#
+#
+# 3. Ensure multiple imputation (mi) datasets exist for egs#
+if (!exists("imputed_datasets_mi") || length(pick(imputed_datasets_mi, target)) == 0) {#
+  set.seed(123)#
+  sub_amp <- pick(amputed_datasets, target)#
+  imputed_datasets_mi <- impute_dfs(sub_amp, "mi")#
+  if (is.null(names(imputed_datasets_mi))) names(imputed_datasets_mi) <- names(sub_amp)#
+}#
+#
+# 4. Run rpart ONLY on egs across all 5 imputation methods + gold standard#
+reg_method <- "rpart"#
+tt <- train_test$test[target]#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target),        df_test_list = tt, filename = "ml_cca_rpart")#
+ml_all(pick(imputed_datasets_mean, target),       df_test_list = tt, filename = "ml_mean_rpart")#
+ml_all(pick(imputed_datasets_hotdeck, target),    df_test_list = tt, filename = "ml_hotdeck_rpart")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_rpart")#
+ensemble_ml(pick(imputed_datasets_mi, target),    test_dfs = tt,     filename = "ml_mi_rpart")#
+ml_all(train_test$train[target],                  df_test_list = tt, filename = "gold_standard_ml_rpart")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(stringr)#
+library(caret)#
+library(rpart)#
+library(e1071)#
+library(psych)#
+library(doParallel)#
+library(mice)#
+#
+# 1. Load workspace_2 (contains egs, concrete, avila, pendigits) and source scripts afterward#
+load("workspace_2/workspace.RData")#
+source("Imputation_ML.R")#
+source("ML_Rpart.R")#
+#
+target <- c("egs", "concrete", "avila", "pendigits")#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# 2. Remove any existing rows for these 4 datasets in *_rpart.csv to prevent duplicates#
+rpart_files <- c("ml_cca_rpart.csv", "ml_mean_rpart.csv", "ml_hotdeck_rpart.csv",#
+                 "ml_regression_rpart.csv", "ml_mi_rpart.csv", "gold_standard_ml_rpart.csv")#
+for (f in rpart_files) {#
+  if (file.exists(f)) {#
+    lines <- readLines(f)#
+    writeLines(lines[!grepl("^(egs|concrete|avila|pendigits)(,|_)", lines)], f)#
+  }#
+}#
+#
+# 3. Ensure multiple imputation (mi) datasets exist for all 4 datasets#
+if (!exists("imputed_datasets_mi") || length(pick(imputed_datasets_mi, target)) < 48) {#
+  set.seed(123)#
+  sub_amp <- pick(amputed_datasets, target)#
+  imputed_datasets_mi <- impute_dfs(sub_amp, "mi")#
+  if (is.null(names(imputed_datasets_mi))) names(imputed_datasets_mi) <- names(sub_amp)#
+}#
+#
+# 4. Run rpart across all 5 imputation methods + gold standard for all 4 datasets#
+tt <- train_test$test[target]#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target),        df_test_list = tt, filename = "ml_cca_rpart")#
+ml_all(pick(imputed_datasets_mean, target),       df_test_list = tt, filename = "ml_mean_rpart")#
+ml_all(pick(imputed_datasets_hotdeck, target),    df_test_list = tt, filename = "ml_hotdeck_rpart")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_rpart")#
+ensemble_ml(pick(imputed_datasets_mi, target),    test_dfs = tt,     filename = "ml_mi_rpart")#
+ml_all(train_test$train[target],                  df_test_list = tt, filename = "gold_standard_ml_rpart")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(stringr)#
+library(caret)#
+library(rpart)#
+library(e1071)#
+library(psych)#
+library(doParallel)#
+library(mice)#
+#
+# 1. Load workspace_2 and source your updated ML_rpart.R afterward#
+load("workspace_2/workspace.RData")#
+source("Imputation_ML.R")#
+source("ML_rpart.R")#
+#
+# Use all 4 datasets (or change to c("avila", "pendigits") if concrete & egs are already complete)#
+target <- c("egs", "concrete", "avila", "pendigits")#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# 2. Remove any existing/partial rows for the target datasets so no duplicates are created#
+rpart_files <- c("ml_cca_rpart.csv", "ml_mean_rpart.csv", "ml_hotdeck_rpart.csv",#
+                 "ml_regression_rpart.csv", "ml_mi_rpart.csv", "gold_standard_ml_rpart.csv")#
+pattern <- paste0("^(", paste(target, collapse = "|"), ")(,|_)")#
+for (f in rpart_files) {#
+  if (file.exists(f)) {#
+    lines <- readLines(f)#
+    writeLines(lines[!grepl(pattern, lines)], f)#
+  }#
+}#
+#
+# 3. Ensure multiple imputation (mi) datasets exist for the target datasets#
+if (!exists("imputed_datasets_mi") || length(pick(imputed_datasets_mi, target)) < length(target) * 12) {#
+  set.seed(123)#
+  sub_amp <- pick(amputed_datasets, target)#
+  imputed_datasets_mi <- impute_dfs(sub_amp, "mi")#
+  if (is.null(names(imputed_datasets_mi))) names(imputed_datasets_mi) <- names(sub_amp)#
+}#
+#
+# 4. Run rpart across all 5 imputation methods + gold standard#
+tt <- train_test$test[target]#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target),        df_test_list = tt, filename = "ml_cca_rpart")#
+ml_all(pick(imputed_datasets_mean, target),       df_test_list = tt, filename = "ml_mean_rpart")#
+ml_all(pick(imputed_datasets_hotdeck, target),    df_test_list = tt, filename = "ml_hotdeck_rpart")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_rpart")#
+ensemble_ml(pick(imputed_datasets_mi, target),    test_dfs = tt,     filename = "ml_mi_rpart")#
+ml_all(train_test$train[target],                  df_test_list = tt, filename = "gold_standard_ml_rpart")
+source("ML_rpart.R")#
+#
+target_cls <- c("avila", "pendigits")#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# Remove only the failed avila/pendigits rows from ml_mi_rpart.csv#
+if (file.exists("ml_mi_rpart.csv")) {#
+  lines <- readLines("ml_mi_rpart.csv")#
+  writeLines(lines[!grepl("^(avila|pendigits)(,|_)", lines)], "ml_mi_rpart.csv")#
+}#
+#
+set.seed(123)#
+ensemble_ml(pick(imputed_datasets_mi, target_cls), test_dfs = train_test$test[target_cls], filename = "ml_mi_rpart")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(stringr)#
+library(caret)#
+library(rpart)#
+library(e1071)#
+library(psych)#
+library(doParallel)#
+library(mice)#
+#
+# 1. Load workspace/workspace.RData (contains superconductor) and source updated scripts afterward#
+load("workspace/workspace.RData")#
+source("Imputation_ML.R")#
+source("ML_rpart.R")#
+#
+target <- "superconductor"#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# 2. Remove any existing superconductor rows from *_rpart.csv while keeping your other datasets#
+rpart_files <- c("ml_cca_rpart.csv", "ml_mean_rpart.csv", "ml_hotdeck_rpart.csv",#
+                 "ml_regression_rpart.csv", "ml_mi_rpart.csv", "gold_standard_ml_rpart.csv")#
+for (f in rpart_files) {#
+  if (file.exists(f)) {#
+    lines <- readLines(f)#
+    writeLines(lines[!grepl("^superconductor(,|_)", lines)], f)#
+  }#
+}#
+#
+# 3. Ensure multiple imputation (mi) datasets exist for superconductor#
+if (!exists("imputed_datasets_mi") || length(pick(imputed_datasets_mi, target)) < 12) {#
+  set.seed(123)#
+  sub_amp <- pick(amputed_datasets, target)#
+  imputed_datasets_mi <- impute_dfs(sub_amp, "mi")#
+  if (is.null(names(imputed_datasets_mi))) names(imputed_datasets_mi) <- names(sub_amp)#
+}#
+#
+# 4. Run rpart ONLY on superconductor across all 5 imputation methods + gold standard#
+tt <- train_test$test[target]#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target),        df_test_list = tt, filename = "ml_cca_rpart")#
+ml_all(pick(imputed_datasets_mean, target),       df_test_list = tt, filename = "ml_mean_rpart")#
+ml_all(pick(imputed_datasets_hotdeck, target),    df_test_list = tt, filename = "ml_hotdeck_rpart")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_rpart")#
+ensemble_ml(pick(imputed_datasets_mi, target),    test_dfs = tt,     filename = "ml_mi_rpart")#
+ml_all(train_test$train[target],                  df_test_list = tt, filename = "gold_standard_ml_rpart")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(stringr)#
+library(caret)#
+library(rpart)#
+library(e1071)#
+library(psych)#
+library(doParallel)#
+library(mice)#
+#
+# 1. Load workspace/workspace.RData and source updated scripts afterward#
+load("workspace/workspace.RData")#
+source("Imputation_ML.R")#
+source("ML_rpart.R")#
+#
+target <- c("asn", "ccp", "magic", "pageblocks", "spambase")#
+pick <- function(l, ds) l[sub("_.*", "", names(l)) %in% ds]#
+#
+# 2. Remove any existing rows for these 5 datasets from *_rpart.csv while keeping all other datasets#
+rpart_files <- c("ml_cca_rpart.csv", "ml_mean_rpart.csv", "ml_hotdeck_rpart.csv",#
+                 "ml_regression_rpart.csv", "ml_mi_rpart.csv", "gold_standard_ml_rpart.csv")#
+pattern <- paste0("^(", paste(target, collapse = "|"), ")(,|_)")#
+for (f in rpart_files) {#
+  if (file.exists(f)) {#
+    lines <- readLines(f)#
+    writeLines(lines[!grepl(pattern, lines)], f)#
+  }#
+}#
+#
+# 3. Ensure multiple imputation (mi) datasets exist for all 5 datasets (5 x 12 = 60 items)#
+if (!exists("imputed_datasets_mi") || length(pick(imputed_datasets_mi, target)) < 60) {#
+  set.seed(123)#
+  sub_amp <- pick(amputed_datasets, target)#
+  imputed_datasets_mi <- impute_dfs(sub_amp, "mi")#
+  if (is.null(names(imputed_datasets_mi))) names(imputed_datasets_mi) <- names(sub_amp)#
+}#
+#
+# 4. Run rpart ONLY on asn, ccp, magic, pageblocks, and spambase across all 5 methods + gold standard#
+tt <- train_test$test[target]#
+set.seed(123)#
+#
+ml_all(pick(imputed_datasets_cca, target),        df_test_list = tt, filename = "ml_cca_rpart")#
+ml_all(pick(imputed_datasets_mean, target),       df_test_list = tt, filename = "ml_mean_rpart")#
+ml_all(pick(imputed_datasets_hotdeck, target),    df_test_list = tt, filename = "ml_hotdeck_rpart")#
+ml_all(pick(imputed_datasets_regression, target), df_test_list = tt, filename = "ml_regression_rpart")#
+ensemble_ml(pick(imputed_datasets_mi, target),    test_dfs = tt,     filename = "ml_mi_rpart")#
+ml_all(train_test$train[target],                  df_test_list = tt, filename = "gold_standard_ml_rpart")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(data.table)#
+library(stringr)#
+library(mice)#
+source("Imputation_ML.R")#
+#
+# ==============================================================================#
+# PART 1: Generate missingness_ratios_3.csv, timings.csv, imputation_timings.csv#
+#         for ALL 10 datasets across both workspaces#
+# ==============================================================================#
+old_files <- c("missingness_ratios_3.csv", "timings.csv", "imputation_timings.csv")#
+file.remove(old_files[file.exists(old_files)])#
+#
+workspaces <- c("workspace/workspace.RData", "workspace_2/workspace.RData")#
+methods <- c("cca", "mean", "hotdeck", "regression", "mi")#
+#
+set.seed(123)#
+for (ws in workspaces) {#
+  cat("\nLoading:", ws, "\n")#
+  e <- new.env()#
+  load(ws, envir = e)#
+#
+  cat("Datasets found:", paste(unique(sub("_.*", "", names(e$amputed_datasets))), collapse = ", "), "\n")#
+  print_true_missing_ratio(e$amputed_datasets)#
+#
+  for (m in methods) {#
+    cat("  Imputing & timing:", m, "\n")#
+    impute_dfs(e$amputed_datasets, m)#
+  }#
+  rm(e)#
+}#
+#
+# ==============================================================================#
+# PART 2: Build tables and generate ALL rpart graphs (Time + Kappa / R2)#
+# ==============================================================================#
+df_miss_rates <- read.csv("missingness_ratios_3.csv", header = FALSE) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "real")) %>%#
+  group_by(dataset, mechanism, ideal) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+imputation_timings <- rbind(#
+  read.csv("timings.csv", header = FALSE),#
+  read.csv("imputation_timings.csv", header = FALSE)#
+) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "time", "imputation")) %>%#
+  group_by(dataset, mechanism, ideal, imputation) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+df_real_timings <- as.data.frame(left_join(#
+  imputation_timings,#
+  df_miss_rates,#
+  by = c("dataset", "mechanism", "ideal")#
+))#
+#
+read_rpart <- function(file, sep = ",", is_mi = FALSE) {#
+  df <- read.csv(file, header = FALSE, na.strings = c("-", "NA", ""), sep = sep, fill = TRUE, col.names = paste0("V", 1:7))#
+  names(df) <- if (is_mi) {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+  } else {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+  }#
+  df %>%#
+    mutate(#
+      dataset      = trimws(as.character(dataset)),#
+      Mechanism    = trimws(as.character(Mechanism)),#
+      Perc_Missing = as.numeric(Perc_Missing),#
+      Metric_1     = as.numeric(Metric_1),#
+      Metric_2     = as.numeric(Metric_2),#
+      Time         = as.numeric(Time),#
+      ML_Type      = trimws(as.character(ML_Type))#
+    ) %>%#
+    group_by(dataset, Mechanism, Perc_Missing) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+}#
+#
+results <- list(#
+  mean       = read_rpart("ml_mean_rpart.csv"),#
+  cca        = read_rpart("ml_cca_rpart.csv"),#
+  hotdeck    = read_rpart("ml_hotdeck_rpart.csv"),#
+  regression = read_rpart("ml_regression_rpart.csv"),#
+  mi         = read_rpart("ml_mi_rpart.csv", sep = "_", is_mi = TRUE)#
+)#
+#
+gold_standard <- as.data.frame(#
+  read.csv("gold_standard_ml_rpart.csv", header = FALSE, na.strings = c("-", "NA", "")) %>%#
+    setNames(c("dataset", "M_1", "M_2", "ML_Type", "Time")) %>%#
+    mutate(#
+      dataset = trimws(as.character(dataset)),#
+      M_1     = as.numeric(M_1),#
+      M_2     = as.numeric(M_2),#
+      ML_Type = trimws(as.character(ML_Type)),#
+      Time    = as.numeric(Time)#
+    ) %>%#
+    group_by(dataset) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+)#
+#
+results <- compute_errors(results, gold_standard)#
+results <- lapply(results, function(x) {#
+  left_join(x, df_miss_rates, by = c("dataset" = "dataset", "Mechanism" = "mechanism", "Perc_Missing" = "ideal")) %>%#
+    rename(real_miss_rate = real)#
+})#
+#
+for (m in names(results)) results[[m]]$imputation <- m#
+combined_results <- as.data.frame(rbindlist(results, fill = TRUE))#
+combined_results$imputation <- as.factor(combined_results$imputation)#
+#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+mechanisms <- c("MCAR", "MAR", "MNAR")#
+all_names  <- unique(combined_results$dataset)#
+#
+save_plots_time(mechanisms, all_names, out_dir = out_dir)#
+save_plots_metric(mechanisms, all_names, out_dir = out_dir)
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+# Check exact .RData filename inside workspace_2#
+ws2_files <- list.files("workspace_2", pattern = "\\.RData$", recursive = TRUE, full.names = TRUE)#
+print(ws2_files)#
+#
+# Inspect what datasets are inside amputed_datasets#
+e2 <- new.env()#
+load(ws2_files[1], envir = e2)#
+print(exists("amputed_datasets", envir = e2))#
+print(unique(sub("_.*", "", names(e2$amputed_datasets))))
+# 1. Inspect which datasets are actually present in your tables#
+cat("In df_real_timings:", paste(sort(unique(df_real_timings$dataset)), collapse = ", "), "\n")#
+cat("In combined_results:", paste(sort(unique(combined_results$dataset)), collapse = ", "), "\n")#
+cat("In gold_standard:", paste(sort(unique(gold_standard$dataset)), collapse = ", "), "\n")#
+#
+# 2. Explicitly list all 10 datasets#
+all_10 <- c("asn", "avila", "ccp", "concrete", "egs",#
+            "magic", "pageblocks", "pendigits", "spambase", "superconductor")#
+mechanisms <- c("MCAR", "MAR", "MNAR")#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+# 3. Generate Time graphs one dataset at a time (won't stop on a single failure)#
+for (ds in all_10) {#
+  tryCatch(#
+    save_plots_time(mechanisms, ds, out_dir = out_dir),#
+    error = function(e) message("Time plot failed for ", ds, ": ", conditionMessage(e))#
+  )#
+}#
+#
+# 4. Generate Performance (Kappa / R2) graphs one dataset at a time#
+for (ds in all_10) {#
+  tryCatch(#
+    save_plots_metric(mechanisms, ds, out_dir = out_dir),#
+    error = function(e) message("Metric plot failed for ", ds, ": ", conditionMessage(e))#
+  )#
+}#
+#
+# 5. Verify total PNG count (expected: 60 = 30 time + 30 metric)#
+pngs <- list.files(out_dir, pattern = "\\.png$")#
+cat("\nTotal PNGs in graphs/rpart:", length(pngs), "\n")#
+print(sort(pngs))
+# 1. Inspect which datasets are actually present in your tables#
+cat("In df_real_timings:", paste(sort(unique(df_real_timings$dataset)), collapse = ", "), "\n")#
+cat("In combined_results:", paste(sort(unique(combined_results$dataset)), collapse = ", "), "\n")#
+cat("In gold_standard:", paste(sort(unique(gold_standard$dataset)), collapse = ", "), "\n")#
+#
+# 2. Explicitly list all 10 datasets#
+all_10 <- c("asn", "avila", "ccp", "concrete", "egs",#
+            "magic", "pageblocks", "pendigits", "spambase", "superconductor")#
+mechanisms <- c("MCAR", "MAR", "MNAR")#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+# 3. Generate Time graphs one dataset at a time (won't stop on a single failure)#
+for (ds in all_10) {#
+  tryCatch(#
+    save_plots_time(mechanisms, ds, out_dir = out_dir),#
+    error = function(e) message("Time plot failed for ", ds, ": ", conditionMessage(e))#
+  )#
+}#
+#
+# 4. Generate Performance (Kappa / R2) graphs one dataset at a time#
+for (ds in all_10) {#
+  tryCatch(#
+    save_plots_metric(mechanisms, ds, out_dir = out_dir),#
+    error = function(e) message("Metric plot failed for ", ds, ": ", conditionMessage(e))#
+  )#
+}#
+#
+# 5. Verify total PNG count (expected: 60 = 30 time + 30 metric)#
+pngs <- list.files(out_dir, pattern = "\\.png$")#
+cat("\nTotal PNGs in graphs/rpart:", length(pngs), "\n")#
+print(sort(pngs))
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(data.table)#
+#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+# 1. Load actual missingness rates#
+df_miss_rates <- read.csv("missingness_ratios_3.csv", header = FALSE) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "real")) %>%#
+  mutate(#
+    dataset   = trimws(as.character(dataset)),#
+    mechanism = trimws(as.character(mechanism)),#
+    ideal     = as.numeric(ideal),#
+    real      = as.numeric(real)#
+  ) %>%#
+  group_by(dataset, mechanism, ideal) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+# 2. Safe reader for ml_*_rpart.csv (handles both ',' and '_' delimiters and short failed rows)#
+read_rpart_csv <- function(file, is_mi = FALSE) {#
+  if (!file.exists(file)) stop("File not found: ", file)#
+  lines <- readLines(file, warn = FALSE)#
+  lines <- trimws(lines[nzchar(trimws(lines))])#
+  rows <- lapply(lines, function(ln) {#
+    parts <- if (grepl(",", ln)) strsplit(ln, ",")[[1]] else strsplit(ln, "_")[[1]]#
+    parts <- trimws(parts)#
+    length(parts) <- 7#
+    parts#
+  })#
+  df <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE)#
+  names(df) <- if (is_mi) {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+  } else {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+  }#
+  df %>%#
+    mutate(#
+      dataset      = trimws(dataset),#
+      Mechanism    = trimws(Mechanism),#
+      Perc_Missing = suppressWarnings(as.numeric(Perc_Missing)),#
+      Metric_1     = suppressWarnings(as.numeric(na_if(Metric_1, "-"))),#
+      Metric_2     = suppressWarnings(as.numeric(na_if(Metric_2, "-"))),#
+      Time         = suppressWarnings(as.numeric(na_if(Time, "-"))),#
+      ML_Type      = trimws(ML_Type)#
+    ) %>%#
+    group_by(dataset, Mechanism, Perc_Missing) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+}#
+#
+# 3. Load all 5 imputation methods and combine#
+methods_list <- list(#
+  cca        = read_rpart_csv("ml_cca_rpart.csv"),#
+  mean       = read_rpart_csv("ml_mean_rpart.csv"),#
+  hotdeck    = read_rpart_csv("ml_hotdeck_rpart.csv"),#
+  regression = read_rpart_csv("ml_regression_rpart.csv"),#
+  mi         = read_rpart_csv("ml_mi_rpart.csv", is_mi = TRUE)#
+)#
+#
+combined_results <- bind_rows(methods_list, .id = "imputation") %>%#
+  left_join(df_miss_rates, by = c("dataset" = "dataset", "Mechanism" = "mechanism", "Perc_Missing" = "ideal")) %>%#
+  rename(real_miss_rate = real) %>%#
+  as.data.frame()#
+#
+# 4. Load gold standard (supports either gold_standard_ml_rpart.csv or gold_standard_rpart.csv)#
+gs_file <- if (file.exists("gold_standard_ml_rpart.csv")) "gold_standard_ml_rpart.csv" else "gold_standard_rpart.csv"#
+gold_standard <- if (file.exists(gs_file)) {#
+  read.csv(gs_file, header = FALSE, na.strings = c("-", "NA", "")) %>%#
+    setNames(c("dataset", "M_1", "M_2", "ML_Type", "Time")) %>%#
+    mutate(#
+      dataset = trimws(as.character(dataset)),#
+      M_1     = suppressWarnings(as.numeric(M_1)),#
+      M_2     = suppressWarnings(as.numeric(M_2)),#
+      ML_Type = trimws(as.character(ML_Type))#
+    ) %>%#
+    group_by(dataset) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup() %>%#
+    as.data.frame()#
+} else {#
+  message("Warning: No gold standard CSV found; plotting without gold standard reference line.")#
+  data.frame(dataset = character(), M_1 = numeric(), M_2 = numeric(), ML_Type = character())#
+}#
+#
+cat("Datasets in combined_results:", paste(sort(unique(combined_results$dataset)), collapse = ", "), "\n")#
+cat("Datasets in gold_standard:   ", paste(sort(unique(gold_standard$dataset)), collapse = ", "), "\n")#
+#
+# 5. Generate Kappa and R-Squared vs. Missingness Rate plots directly#
+reg_datasets <- c("asn", "ccp", "concrete", "egs", "superconductor")#
+mechanisms   <- c("MCAR", "MAR", "MNAR")#
+all_names    <- sort(unique(combined_results$dataset))#
+#
+gs_label   <- "Gold standard"#
+all_levels <- c("cca", "mean", "hotdeck", "regression", "mi", gs_label)#
+cols <- c(cca = "#E69F00", mean = "#56B4E9", hotdeck = "#009E73", regression = "#D55E00", mi = "#CC79A7", "Gold standard" = "black")#
+ltys <- c(cca = "solid", mean = "dashed", hotdeck = "dotdash", regression = "longdash", mi = "twodash", "Gold standard" = "dotted")#
+shps <- c(cca = 16, mean = 17, hotdeck = 15, regression = 18, mi = 8, "Gold standard" = NA)#
+#
+saved_count <- 0#
+for (name in all_names) {#
+  metric <- if (name %in% reg_datasets) "R-Squared" else "Kappa"#
+  h <- gold_standard$M_2[gold_standard$dataset == name]#
+  for (mech in mechanisms) {#
+    plot_df <- combined_results %>%#
+      filter(dataset == name, Mechanism == mech, !is.na(real_miss_rate), !is.na(Metric_2))#
+    if (nrow(plot_df) == 0) {#
+      message("Skipping ", name, "-", mech, " (no valid rows after joining missingness_ratios_3.csv)")#
+      next#
+    }#
+    p <- ggplot(plot_df, aes(x = real_miss_rate, y = Metric_2)) +#
+      geom_line(aes(color = imputation, linetype = imputation), linewidth = 1, alpha = 0.8) +#
+      geom_point(aes(color = imputation, shape = imputation), size = 3, alpha = 0.8)#
+    if (length(h) == 1 && !is.na(h)) {#
+      gs_df <- data.frame(yint = h, imputation = gs_label)#
+      p <- p + geom_hline(data = gs_df, aes(yintercept = yint, color = imputation, linetype = imputation),#
+                          linewidth = 1, inherit.aes = FALSE)#
+    }#
+    p <- p +#
+      scale_color_manual(values = cols, limits = all_levels) +#
+      scale_linetype_manual(values = ltys, limits = all_levels) +#
+      scale_shape_manual(values = shps, limits = all_levels) +#
+      labs(title = toupper(name), x = "Missingness Rate", y = metric,#
+           color = "Method", linetype = "Method", shape = "Method") +#
+      theme_bw() +#
+      theme(plot.title = element_text(size = 24, hjust = 0.5, face = "bold"),#
+            legend.position = "bottom",#
+            legend.title = element_text(size = 16, face = "bold"),#
+            legend.text = element_text(size = 14),#
+            legend.key.width = unit(1.5, "cm"),#
+            axis.text = element_text(size = 18, face = "bold"),#
+            axis.title = element_text(size = 18, face = "bold")) +#
+      guides(color = guide_legend(nrow = 2, byrow = TRUE))#
+    fname <- paste0(name, "-", mech, ".png")#
+    ggsave(fname, plot = p, path = out_dir, width = 9, height = 7)#
+    saved_count <- saved_count + 1#
+  }#
+}#
+#
+cat("\nSaved", saved_count, "Kappa/R-Squared plots to", out_dir, "\n")#
+print(sort(list.files(out_dir, pattern = "-(MCAR|MAR|MNAR)\\.png$")))
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(data.table)#
+#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+# 1. Load actual missingness rates#
+df_miss_rates <- read.csv("missingness_ratios_3.csv", header = FALSE) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "real")) %>%#
+  mutate(#
+    dataset   = trimws(as.character(dataset)),#
+    mechanism = trimws(as.character(mechanism)),#
+    ideal     = as.numeric(ideal),#
+    real      = as.numeric(real)#
+  ) %>%#
+  group_by(dataset, mechanism, ideal) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+# 2. Safe reader for ml_*_rpart.csv (handles both ',' and '_' delimiters and short failed rows)#
+read_rpart_csv <- function(file, is_mi = FALSE) {#
+  if (!file.exists(file)) stop("File not found: ", file)#
+  lines <- readLines(file, warn = FALSE)#
+  lines <- trimws(lines[nzchar(trimws(lines))])#
+  rows <- lapply(lines, function(ln) {#
+    parts <- if (grepl(",", ln)) strsplit(ln, ",")[[1]] else strsplit(ln, "_")[[1]]#
+    parts <- trimws(parts)#
+    length(parts) <- 7#
+    parts#
+  })#
+  df <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE)#
+  names(df) <- if (is_mi) {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+  } else {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+  }#
+  df %>%#
+    mutate(#
+      dataset      = trimws(dataset),#
+      Mechanism    = trimws(Mechanism),#
+      Perc_Missing = suppressWarnings(as.numeric(Perc_Missing)),#
+      Metric_1     = suppressWarnings(as.numeric(na_if(Metric_1, "-"))),#
+      Metric_2     = suppressWarnings(as.numeric(na_if(Metric_2, "-"))),#
+      Time         = suppressWarnings(as.numeric(na_if(Time, "-"))),#
+      ML_Type      = trimws(ML_Type)#
+    ) %>%#
+    group_by(dataset, Mechanism, Perc_Missing) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+}#
+#
+# 3. Load all 5 imputation methods and combine#
+methods_list <- list(#
+  cca        = read_rpart_csv("ml_cca_rpart.csv"),#
+  mean       = read_rpart_csv("ml_mean_rpart.csv"),#
+  hotdeck    = read_rpart_csv("ml_hotdeck_rpart.csv"),#
+  regression = read_rpart_csv("ml_regression_rpart.csv"),#
+  mi         = read_rpart_csv("ml_mi_rpart.csv", is_mi = TRUE)#
+)#
+#
+combined_results <- bind_rows(methods_list, .id = "imputation") %>%#
+  left_join(df_miss_rates, by = c("dataset" = "dataset", "Mechanism" = "mechanism", "Perc_Missing" = "ideal")) %>%#
+  rename(real_miss_rate = real) %>%#
+  as.data.frame()#
+#
+# 4. Load gold standard (supports either gold_standard_ml_rpart.csv or gold_standard_rpart.csv)#
+gs_file <- if (file.exists("gold_standard_ml_rpart.csv")) "gold_standard_ml_rpart.csv" else "gold_standard_rpart.csv"#
+gold_standard <- if (file.exists(gs_file)) {#
+  read.csv(gs_file, header = FALSE, na.strings = c("-", "NA", "")) %>%#
+    setNames(c("dataset", "M_1", "M_2", "ML_Type", "Time")) %>%#
+    mutate(#
+      dataset = trimws(as.character(dataset)),#
+      M_1     = suppressWarnings(as.numeric(M_1)),#
+      M_2     = suppressWarnings(as.numeric(M_2)),#
+      ML_Type = trimws(as.character(ML_Type))#
+    ) %>%#
+    group_by(dataset) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup() %>%#
+    as.data.frame()#
+} else {#
+  message("Warning: No gold standard CSV found; plotting without gold standard reference line.")#
+  data.frame(dataset = character(), M_1 = numeric(), M_2 = numeric(), ML_Type = character())#
+}#
+#
+cat("Datasets in combined_results:", paste(sort(unique(combined_results$dataset)), collapse = ", "), "\n")#
+cat("Datasets in gold_standard:   ", paste(sort(unique(gold_standard$dataset)), collapse = ", "), "\n")#
+#
+# 5. Generate Kappa and R-Squared vs. Missingness Rate plots directly#
+reg_datasets <- c("asn", "ccp", "concrete", "egs", "superconductor")#
+mechanisms   <- c("MCAR", "MAR", "MNAR")#
+all_names    <- sort(unique(combined_results$dataset))#
+#
+gs_label   <- "Gold standard"#
+all_levels <- c("cca", "mean", "hotdeck", "regression", "mi", gs_label)#
+cols <- c(cca = "#E69F00", mean = "#56B4E9", hotdeck = "#009E73", regression = "#D55E00", mi = "#CC79A7", "Gold standard" = "black")#
+ltys <- c(cca = "solid", mean = "dashed", hotdeck = "dotdash", regression = "longdash", mi = "twodash", "Gold standard" = "dotted")#
+shps <- c(cca = 16, mean = 17, hotdeck = 15, regression = 18, mi = 8, "Gold standard" = NA)#
+#
+saved_count <- 0#
+for (name in all_names) {#
+  metric <- if (name %in% reg_datasets) "R-Squared" else "Kappa"#
+  h <- gold_standard$M_2[gold_standard$dataset == name]#
+  for (mech in mechanisms) {#
+    plot_df <- combined_results %>%#
+      filter(dataset == name, Mechanism == mech, !is.na(real_miss_rate), !is.na(Metric_2))#
+    if (nrow(plot_df) == 0) {#
+      message("Skipping ", name, "-", mech, " (no valid rows after joining missingness_ratios_3.csv)")#
+      next#
+    }#
+    p <- ggplot(plot_df, aes(x = real_miss_rate, y = Metric_2)) +#
+      geom_line(aes(color = imputation, linetype = imputation), linewidth = 1, alpha = 0.8) +#
+      geom_point(aes(color = imputation, shape = imputation), size = 3, alpha = 0.8)#
+    if (length(h) == 1 && !is.na(h)) {#
+      gs_df <- data.frame(yint = h, imputation = gs_label)#
+      p <- p + geom_hline(data = gs_df, aes(yintercept = yint, color = imputation, linetype = imputation),#
+                          linewidth = 1, inherit.aes = FALSE)#
+    }#
+    p <- p +#
+      scale_color_manual(values = cols, limits = all_levels) +#
+      scale_linetype_manual(values = ltys, limits = all_levels) +#
+      scale_shape_manual(values = shps, limits = all_levels) +#
+      labs(title = toupper(name), x = "Missingness Rate", y = metric,#
+           color = "Method", linetype = "Method", shape = "Method") +#
+      theme_bw() +#
+      theme(plot.title = element_text(size = 24, hjust = 0.5, face = "bold"),#
+            legend.position = "bottom",#
+            legend.title = element_text(size = 16, face = "bold"),#
+            legend.text = element_text(size = 14),#
+            legend.key.width = unit(1.5, "cm"),#
+            axis.text = element_text(size = 18, face = "bold"),#
+            axis.title = element_text(size = 18, face = "bold")) +#
+      guides(color = guide_legend(nrow = 2, byrow = TRUE))#
+    fname <- paste0(name, "-", mech, ".png")#
+    ggsave(fname, plot = p, path = out_dir, width = 9, height = 7)#
+    saved_count <- saved_count + 1#
+  }#
+}#
+#
+cat("\nSaved", saved_count, "Kappa/R-Squared plots to", out_dir, "\n")#
+print(sort(list.files(out_dir, pattern = "-(MCAR|MAR|MNAR)\\.png$")))
+# 1. Inspect which datasets are actually present in your tables#
+cat("In df_real_timings:", paste(sort(unique(df_real_timings$dataset)), collapse = ", "), "\n")#
+cat("In combined_results:", paste(sort(unique(combined_results$dataset)), collapse = ", "), "\n")#
+cat("In gold_standard:", paste(sort(unique(gold_standard$dataset)), collapse = ", "), "\n")#
+#
+# 2. Explicitly list all 10 datasets#
+all_10 <- c("asn", "avila", "ccp", "concrete", "egs",#
+            "magic", "pageblocks", "pendigits", "spambase", "superconductor")#
+mechanisms <- c("MCAR", "MAR", "MNAR")#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+# 3. Generate Time graphs one dataset at a time (won't stop on a single failure)#
+for (ds in all_10) {#
+  tryCatch(#
+    save_plots_time(mechanisms, ds, out_dir = out_dir),#
+    error = function(e) message("Time plot failed for ", ds, ": ", conditionMessage(e))#
+  )#
+}#
+#
+# 4. Generate Performance (Kappa / R2) graphs one dataset at a time#
+for (ds in all_10) {#
+  tryCatch(#
+    save_plots_metric(mechanisms, ds, out_dir = out_dir),#
+    error = function(e) message("Metric plot failed for ", ds, ": ", conditionMessage(e))#
+  )#
+}#
+#
+# 5. Verify total PNG count (expected: 60 = 30 time + 30 metric)#
+pngs <- list.files(out_dir, pattern = "\\.png$")#
+cat("\nTotal PNGs in graphs/rpart:", length(pngs), "\n")#
+print(sort(pngs))
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(data.table)#
+#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+# 1. Load actual missingness rates#
+df_miss_rates <- read.csv("missingness_ratios_3.csv", header = FALSE) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "real")) %>%#
+  mutate(#
+    dataset   = trimws(as.character(dataset)),#
+    mechanism = trimws(as.character(mechanism)),#
+    ideal     = as.numeric(ideal),#
+    real      = as.numeric(real)#
+  ) %>%#
+  group_by(dataset, mechanism, ideal) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+# 2. Safe reader for ml_*_rpart.csv (handles both ',' and '_' delimiters and short failed rows)#
+read_rpart_csv <- function(file, is_mi = FALSE) {#
+  if (!file.exists(file)) stop("File not found: ", file)#
+  lines <- readLines(file, warn = FALSE)#
+  lines <- trimws(lines[nzchar(trimws(lines))])#
+  rows <- lapply(lines, function(ln) {#
+    parts <- if (grepl(",", ln)) strsplit(ln, ",")[[1]] else strsplit(ln, "_")[[1]]#
+    parts <- trimws(parts)#
+    length(parts) <- 7#
+    parts#
+  })#
+  df <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE)#
+  names(df) <- if (is_mi) {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+  } else {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+  }#
+  df %>%#
+    mutate(#
+      dataset      = trimws(dataset),#
+      Mechanism    = trimws(Mechanism),#
+      Perc_Missing = suppressWarnings(as.numeric(Perc_Missing)),#
+      Metric_1     = suppressWarnings(as.numeric(na_if(Metric_1, "-"))),#
+      Metric_2     = suppressWarnings(as.numeric(na_if(Metric_2, "-"))),#
+      Time         = suppressWarnings(as.numeric(na_if(Time, "-"))),#
+      ML_Type      = trimws(ML_Type)#
+    ) %>%#
+    group_by(dataset, Mechanism, Perc_Missing) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+}#
+#
+# 3. Load all 5 imputation methods and combine#
+methods_list <- list(#
+  cca        = read_rpart_csv("ml_cca_rpart.csv"),#
+  mean       = read_rpart_csv("ml_mean_rpart.csv"),#
+  hotdeck    = read_rpart_csv("ml_hotdeck_rpart.csv"),#
+  regression = read_rpart_csv("ml_regression_rpart.csv"),#
+  mi         = read_rpart_csv("ml_mi_rpart.csv", is_mi = TRUE)#
+)#
+#
+combined_results <- bind_rows(methods_list, .id = "imputation") %>%#
+  left_join(df_miss_rates, by = c("dataset" = "dataset", "Mechanism" = "mechanism", "Perc_Missing" = "ideal")) %>%#
+  rename(real_miss_rate = real) %>%#
+  as.data.frame()#
+#
+# 4. Load gold standard (supports either gold_standard_ml_rpart.csv or gold_standard_rpart.csv)#
+gs_file <- if (file.exists("gold_standard_ml_rpart.csv")) "gold_standard_ml_rpart.csv" else "gold_standard_rpart.csv"#
+gold_standard <- if (file.exists(gs_file)) {#
+  read.csv(gs_file, header = FALSE, na.strings = c("-", "NA", "")) %>%#
+    setNames(c("dataset", "M_1", "M_2", "ML_Type", "Time")) %>%#
+    mutate(#
+      dataset = trimws(as.character(dataset)),#
+      M_1     = suppressWarnings(as.numeric(M_1)),#
+      M_2     = suppressWarnings(as.numeric(M_2)),#
+      ML_Type = trimws(as.character(ML_Type))#
+    ) %>%#
+    group_by(dataset) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup() %>%#
+    as.data.frame()#
+} else {#
+  message("Warning: No gold standard CSV found; plotting without gold standard reference line.")#
+  data.frame(dataset = character(), M_1 = numeric(), M_2 = numeric(), ML_Type = character())#
+}#
+#
+cat("Datasets in combined_results:", paste(sort(unique(combined_results$dataset)), collapse = ", "), "\n")#
+cat("Datasets in gold_standard:   ", paste(sort(unique(gold_standard$dataset)), collapse = ", "), "\n")#
+#
+# 5. Generate Kappa and R-Squared vs. Missingness Rate plots directly#
+reg_datasets <- c("asn", "ccp", "concrete", "egs", "superconductor")#
+mechanisms   <- c("MCAR", "MAR", "MNAR")#
+all_names    <- sort(unique(combined_results$dataset))#
+#
+gs_label   <- "Gold standard"#
+all_levels <- c("cca", "mean", "hotdeck", "regression", "mi", gs_label)#
+cols <- c(cca = "#E69F00", mean = "#56B4E9", hotdeck = "#009E73", regression = "#D55E00", mi = "#CC79A7", "Gold standard" = "black")#
+ltys <- c(cca = "solid", mean = "dashed", hotdeck = "dotdash", regression = "longdash", mi = "twodash", "Gold standard" = "dotted")#
+shps <- c(cca = 16, mean = 17, hotdeck = 15, regression = 18, mi = 8, "Gold standard" = NA)#
+#
+saved_count <- 0#
+for (name in all_names) {#
+  metric <- if (name %in% reg_datasets) "R-Squared" else "Kappa"#
+  h <- gold_standard$M_2[gold_standard$dataset == name]#
+  for (mech in mechanisms) {#
+    plot_df <- combined_results %>%#
+      filter(dataset == name, Mechanism == mech, !is.na(real_miss_rate), !is.na(Metric_2))#
+    if (nrow(plot_df) == 0) {#
+      message("Skipping ", name, "-", mech, " (no valid rows after joining missingness_ratios_3.csv)")#
+      next#
+    }#
+    p <- ggplot(plot_df, aes(x = real_miss_rate, y = Metric_2)) +#
+      geom_line(aes(color = imputation, linetype = imputation), linewidth = 1, alpha = 0.8) +#
+      geom_point(aes(color = imputation, shape = imputation), size = 3, alpha = 0.8)#
+    if (length(h) == 1 && !is.na(h)) {#
+      gs_df <- data.frame(yint = h, imputation = gs_label)#
+      p <- p + geom_hline(data = gs_df, aes(yintercept = yint, color = imputation, linetype = imputation),#
+                          linewidth = 1, inherit.aes = FALSE)#
+    }#
+    p <- p +#
+      scale_color_manual(values = cols, limits = all_levels) +#
+      scale_linetype_manual(values = ltys, limits = all_levels) +#
+      scale_shape_manual(values = shps, limits = all_levels) +#
+      labs(title = toupper(name), x = "Missingness Rate", y = metric,#
+           color = "Method", linetype = "Method", shape = "Method") +#
+      theme_bw() +#
+      theme(plot.title = element_text(size = 24, hjust = 0.5, face = "bold"),#
+            legend.position = "bottom",#
+            legend.title = element_text(size = 16, face = "bold"),#
+            legend.text = element_text(size = 14),#
+            legend.key.width = unit(1.5, "cm"),#
+            axis.text = element_text(size = 18, face = "bold"),#
+            axis.title = element_text(size = 18, face = "bold")) +#
+      guides(color = guide_legend(nrow = 2, byrow = TRUE))#
+    fname <- paste0(name, "-", mech, ".png")#
+    ggsave(fname, plot = p, path = out_dir, width = 9, height = 7)#
+    saved_count <- saved_count + 1#
+  }#
+}#
+#
+cat("\nSaved", saved_count, "Kappa/R-Squared plots to", out_dir, "\n")#
+print(sort(list.files(out_dir, pattern = "-(MCAR|MAR|MNAR)\\.png$")))
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+#
+# ==============================================================================#
+# CONFIGURATION#
+# Change tag to "rpart", "ranger", "svmRadial", or "" (for baseline rf + lm)#
+# ==============================================================================#
+tag     <- "rpart"#
+suffix  <- if (tag == "") "" else paste0("_", tag)#
+out_dir <- file.path("graphs", if (tag == "") "baseline" else tag)#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+reg_datasets <- c("asn", "ccp", "concrete", "egs", "superconductor")#
+mechanisms   <- c("MCAR", "MAR", "MNAR")#
+#
+# ==============================================================================#
+# 1. LOAD MISSINGNESS RATIOS & IMPUTATION TIMINGS#
+# ==============================================================================#
+df_miss_rates <- read.csv("missingness_ratios_3.csv", header = FALSE) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "real")) %>%#
+  mutate(#
+    dataset   = trimws(as.character(dataset)),#
+    mechanism = trimws(as.character(mechanism)),#
+    ideal     = as.numeric(ideal),#
+    real      = as.numeric(real)#
+  ) %>%#
+  group_by(dataset, mechanism, ideal) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+imputation_timings <- bind_rows(#
+  read.csv("timings.csv", header = FALSE),#
+  read.csv("imputation_timings.csv", header = FALSE)#
+) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "time", "imputation")) %>%#
+  mutate(#
+    dataset    = trimws(as.character(dataset)),#
+    mechanism  = trimws(as.character(mechanism)),#
+    ideal      = as.numeric(ideal),#
+    time       = as.numeric(time),#
+    imputation = trimws(as.character(imputation))#
+  ) %>%#
+  group_by(dataset, mechanism, ideal, imputation) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+df_real_timings <- left_join(#
+  imputation_timings,#
+  df_miss_rates,#
+  by = c("dataset", "mechanism", "ideal")#
+)#
+#
+# ==============================================================================#
+# 2. LOAD ML RESULTS (ALL 5 IMPUTATION METHODS) & GOLD STANDARD#
+# ==============================================================================#
+read_ml_csv <- function(file, is_mi = FALSE) {#
+  if (!file.exists(file)) stop("File not found: ", file)#
+  lines <- readLines(file, warn = FALSE)#
+  lines <- trimws(lines[nzchar(trimws(lines))])#
+#
+  rows <- lapply(lines, function(ln) {#
+    parts <- if (grepl(",", ln)) strsplit(ln, ",")[[1]] else strsplit(ln, "_")[[1]]#
+    parts <- trimws(parts)#
+    length(parts) <- 7#
+    parts#
+  })#
+#
+  df <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE)#
+  names(df) <- if (is_mi) {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+  } else {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+  }#
+#
+  df %>%#
+    mutate(#
+      dataset      = trimws(dataset),#
+      Mechanism    = trimws(Mechanism),#
+      Perc_Missing = suppressWarnings(as.numeric(Perc_Missing)),#
+      Metric_1     = suppressWarnings(as.numeric(na_if(Metric_1, "-"))),#
+      Metric_2     = suppressWarnings(as.numeric(na_if(Metric_2, "-"))),#
+      Time         = suppressWarnings(as.numeric(na_if(Time, "-"))),#
+      ML_Type      = trimws(ML_Type)#
+    ) %>%#
+    group_by(dataset, Mechanism, Perc_Missing) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+}#
+#
+methods_list <- list(#
+  cca        = read_ml_csv(paste0("ml_cca", suffix, ".csv")),#
+  mean       = read_ml_csv(paste0("ml_mean", suffix, ".csv")),#
+  hotdeck    = read_ml_csv(paste0("ml_hotdeck", suffix, ".csv")),#
+  regression = read_ml_csv(paste0("ml_regression", suffix, ".csv")),#
+  mi         = read_ml_csv(paste0("ml_mi", suffix, ".csv"), is_mi = TRUE)#
+)#
+#
+combined_results <- bind_rows(methods_list, .id = "imputation") %>%#
+  left_join(#
+    df_miss_rates,#
+    by = c("dataset" = "dataset", "Mechanism" = "mechanism", "Perc_Missing" = "ideal")#
+  ) %>%#
+  rename(real_miss_rate = real)#
+#
+# Locate gold standard file automatically#
+gs_candidates <- c(#
+  paste0("gold_standard_ml", suffix, ".csv"),#
+  paste0("gold_standard", suffix, ".csv")#
+)#
+gs_file <- gs_candidates[file.exists(gs_candidates)][1]#
+#
+gold_standard <- if (!is.na(gs_file)) {#
+  read.csv(gs_file, header = FALSE, na.strings = c("-", "NA", "")) %>%#
+    setNames(c("dataset", "M_1", "M_2", "ML_Type", "Time")) %>%#
+    mutate(#
+      dataset = trimws(as.character(dataset)),#
+      M_1     = suppressWarnings(as.numeric(M_1)),#
+      M_2     = suppressWarnings(as.numeric(M_2)),#
+      ML_Type = trimws(as.character(ML_Type))#
+    ) %>%#
+    group_by(dataset) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+} else {#
+  message("Warning: No gold standard CSV found; plotting without reference line.")#
+  tibble(dataset = character(), M_1 = numeric(), M_2 = numeric(), ML_Type = character())#
+}#
+#
+# ==============================================================================#
+# 3. SHARED PLOT STYLING#
+# ==============================================================================#
+methods_order <- c("cca", "mean", "hotdeck", "regression", "mi")#
+gs_label      <- "Gold standard"#
+all_levels    <- c(methods_order, gs_label)#
+#
+cols <- c(cca = "#E69F00", mean = "#56B4E9", hotdeck = "#009E73",#
+          regression = "#D55E00", mi = "#CC79A7", "Gold standard" = "black")#
+ltys <- c(cca = "solid", mean = "dashed", hotdeck = "dotdash",#
+          regression = "longdash", mi = "twodash", "Gold standard" = "dotted")#
+shps <- c(cca = 16, mean = 17, hotdeck = 15, regression = 18, mi = 8, "Gold standard" = NA)#
+#
+common_theme <- theme_bw() +#
+  theme(#
+    plot.title       = element_text(size = 24, hjust = 0.5, face = "bold"),#
+    legend.position  = "bottom",#
+    legend.title     = element_text(size = 16, face = "bold"),#
+    legend.text      = element_text(size = 14),#
+    legend.key.width = unit(1.5, "cm"),#
+    axis.text        = element_text(size = 18, face = "bold"),#
+    axis.title       = element_text(size = 18, face = "bold")#
+  )#
+#
+# ==============================================================================#
+# 4. GENERATE ALL TIME VS. MISSINGNESS GRAPHS#
+# ==============================================================================#
+time_datasets <- sort(unique(df_real_timings$dataset))#
+time_count <- 0#
+#
+for (name in time_datasets) {#
+  for (mech in mechanisms) {#
+    plot_df <- df_real_timings %>%#
+      filter(dataset == name, mechanism == mech, !is.na(real), !is.na(time))#
+#
+    if (nrow(plot_df) == 0) {#
+      message("Skipping time plot: ", name, "-", mech)#
+      next#
+    }#
+#
+    p_time <- ggplot(plot_df, aes(x = real, y = time)) +#
+      geom_line(aes(color = imputation, linetype = imputation), linewidth = 1, alpha = 0.8) +#
+      geom_point(aes(color = imputation, shape = imputation), size = 3, alpha = 0.8) +#
+      scale_color_manual(values = cols[methods_order], limits = methods_order) +#
+      scale_linetype_manual(values = ltys[methods_order], limits = methods_order) +#
+      scale_shape_manual(values = shps[methods_order], limits = methods_order) +#
+      labs(title = toupper(name), x = "Missingness Rate", y = "Time (s)",#
+           color = "Method", linetype = "Method", shape = "Method") +#
+      common_theme +#
+      guides(color = guide_legend(nrow = 1, byrow = TRUE))#
+#
+    ggsave(paste0(name, "-", mech, "-time.png"), plot = p_time, path = out_dir, width = 9, height = 7)#
+    time_count <- time_count + 1#
+  }#
+}#
+#
+# ==============================================================================#
+# 5. GENERATE ALL KAPPA / R-SQUARED VS. MISSINGNESS GRAPHS#
+# ==============================================================================#
+metric_datasets <- sort(unique(combined_results$dataset))#
+metric_count <- 0#
+#
+for (name in metric_datasets) {#
+  y_label <- if (name %in% reg_datasets) "R-Squared" else "Kappa"#
+  h <- gold_standard$M_2[gold_standard$dataset == name]#
+#
+  for (mech in mechanisms) {#
+    plot_df <- combined_results %>%#
+      filter(dataset == name, Mechanism == mech, !is.na(real_miss_rate), !is.na(Metric_2))#
+#
+    if (nrow(plot_df) == 0) {#
+      message("Skipping metric plot: ", name, "-", mech)#
+      next#
+    }#
+#
+    p_metric <- ggplot(plot_df, aes(x = real_miss_rate, y = Metric_2)) +#
+      geom_line(aes(color = imputation, linetype = imputation), linewidth = 1, alpha = 0.8) +#
+      geom_point(aes(color = imputation, shape = imputation), size = 3, alpha = 0.8)#
+#
+    if (length(h) == 1 && !is.na(h)) {#
+      gs_df <- data.frame(yint = h, imputation = gs_label)#
+      p_metric <- p_metric +#
+        geom_hline(data = gs_df, aes(yintercept = yint, color = imputation, linetype = imputation),#
+                   linewidth = 1, inherit.aes = FALSE)#
+    }#
+#
+    p_metric <- p_metric +#
+      scale_color_manual(values = cols, limits = all_levels) +#
+      scale_linetype_manual(values = ltys, limits = all_levels) +#
+      scale_shape_manual(values = shps, limits = all_levels) +#
+      labs(title = toupper(name), x = "Missingness Rate", y = y_label,#
+           color = "Method", linetype = "Method", shape = "Method") +#
+      common_theme +#
+      guides(color = guide_legend(nrow = 2, byrow = TRUE))#
+#
+    ggsave(paste0(name, "-", mech, ".png"), plot = p_metric, path = out_dir, width = 9, height = 7)#
+    metric_count <- metric_count + 1#
+  }#
+}#
+#
+# ==============================================================================#
+# 6. VERIFICATION SUMMARY#
+# ==============================================================================#
+cat("\n=== DONE ===\n")#
+cat("Output folder:      ", out_dir, "\n")#
+cat("Time plots saved:   ", time_count, "(expected 30 for 10 datasets)\n")#
+cat("Metric plots saved: ", metric_count, "(expected 30 for 10 datasets)\n")#
+cat("Total PNGs in dir:  ", length(list.files(out_dir, pattern = "\\.png$")), "\n")
+list.files(pattern = "^(ml_|gold_standard).*\\.csv$", recursive = TRUE)
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+#
+# ==============================================================================#
+# CONFIGURATION#
+# - If your rpart CSVs are in a subfolder (e.g. "rpart"), set csv_dir <- "rpart"#
+# - If your ML CSVs are named ml_cca_rpart.csv, set suffix <- "_rpart"#
+# - If they are named ml_cca.csv (matching gold_standard_ml.csv), keep suffix <- ""#
+# ==============================================================================#
+csv_dir <- "."#
+suffix  <- ""#
+gs_file <- file.path(csv_dir, "/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data/gold_standard_ml.csv")#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+reg_datasets <- c("asn", "ccp", "concrete", "egs", "superconductor")#
+mechanisms   <- c("MCAR", "MAR", "MNAR")#
+#
+# 1. Load missingness ratios#
+df_miss_rates <- read.csv("missingness_ratios_3.csv", header = FALSE) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "real")) %>%#
+  mutate(#
+    dataset   = trimws(as.character(dataset)),#
+    mechanism = trimws(as.character(mechanism)),#
+    ideal     = as.numeric(ideal),#
+    real      = as.numeric(real)#
+  ) %>%#
+  group_by(dataset, mechanism, ideal) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+# 2. Load ML results (handles both ',' and '_' delimiters)#
+read_ml_csv <- function(file, is_mi = FALSE) {#
+  if (!file.exists(file)) stop("File not found: ", file)#
+  lines <- readLines(file, warn = FALSE)#
+  lines <- trimws(lines[nzchar(trimws(lines))])#
+#
+  rows <- lapply(lines, function(ln) {#
+    parts <- if (grepl(",", ln)) strsplit(ln, ",")[[1]] else strsplit(ln, "_")[[1]]#
+    parts <- trimws(parts)#
+    length(parts) <- 7#
+    parts#
+  })#
+#
+  df <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE)#
+  names(df) <- if (is_mi) {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+  } else {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+  }#
+#
+  df %>%#
+    mutate(#
+      dataset      = trimws(dataset),#
+      Mechanism    = trimws(Mechanism),#
+      Perc_Missing = suppressWarnings(as.numeric(Perc_Missing)),#
+      Metric_1     = suppressWarnings(as.numeric(na_if(Metric_1, "-"))),#
+      Metric_2     = suppressWarnings(as.numeric(na_if(Metric_2, "-"))),#
+      Time         = suppressWarnings(as.numeric(na_if(Time, "-"))),#
+      ML_Type      = trimws(ML_Type)#
+    ) %>%#
+    group_by(dataset, Mechanism, Perc_Missing) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+}#
+#
+methods_list <- list(#
+  cca        = read_ml_csv(file.path(csv_dir, paste0("ml_cca", suffix, ".csv"))),#
+  mean       = read_ml_csv(file.path(csv_dir, paste0("ml_mean", suffix, ".csv"))),#
+  hotdeck    = read_ml_csv(file.path(csv_dir, paste0("ml_hotdeck", suffix, ".csv"))),#
+  regression = read_ml_csv(file.path(csv_dir, paste0("ml_regression", suffix, ".csv"))),#
+  mi         = read_ml_csv(file.path(csv_dir, paste0("ml_mi", suffix, ".csv")), is_mi = TRUE)#
+)#
+#
+combined_results <- bind_rows(methods_list, .id = "imputation") %>%#
+  left_join(#
+    df_miss_rates,#
+    by = c("dataset" = "dataset", "Mechanism" = "mechanism", "Perc_Missing" = "ideal")#
+  ) %>%#
+  rename(real_miss_rate = real)#
+#
+# 3. Load gold_standard_ml.csv#
+if (!file.exists(gs_file)) stop("Gold standard file not found: ", gs_file)#
+#
+gold_standard <- read.csv(gs_file, header = FALSE, na.strings = c("-", "NA", "")) %>%#
+  setNames(c("dataset", "M_1", "M_2", "ML_Type", "Time")) %>%#
+  mutate(#
+    dataset = trimws(as.character(dataset)),#
+    M_1     = suppressWarnings(as.numeric(M_1)),#
+    M_2     = suppressWarnings(as.numeric(M_2)),#
+    ML_Type = trimws(as.character(ML_Type))#
+  ) %>%#
+  group_by(dataset) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+# 4. Generate all 30 Kappa / R-Squared vs. Missingness plots#
+methods_order <- c("cca", "mean", "hotdeck", "regression", "mi")#
+gs_label      <- "Gold standard"#
+all_levels    <- c(methods_order, gs_label)#
+#
+cols <- c(cca = "#E69F00", mean = "#56B4E9", hotdeck = "#009E73",#
+          regression = "#D55E00", mi = "#CC79A7", "Gold standard" = "black")#
+ltys <- c(cca = "solid", mean = "dashed", hotdeck = "dotdash",#
+          regression = "longdash", mi = "twodash", "Gold standard" = "dotted")#
+shps <- c(cca = 16, mean = 17, hotdeck = 15, regression = 18, mi = 8, "Gold standard" = NA)#
+#
+common_theme <- theme_bw() +#
+  theme(#
+    plot.title       = element_text(size = 24, hjust = 0.5, face = "bold"),#
+    legend.position  = "bottom",#
+    legend.title     = element_text(size = 16, face = "bold"),#
+    legend.text      = element_text(size = 14),#
+    legend.key.width = unit(1.5, "cm"),#
+    axis.text        = element_text(size = 18, face = "bold"),#
+    axis.title       = element_text(size = 18, face = "bold")#
+  )#
+#
+metric_datasets <- sort(unique(combined_results$dataset))#
+metric_count <- 0#
+#
+for (name in metric_datasets) {#
+  y_label <- if (name %in% reg_datasets) "R-Squared" else "Kappa"#
+  h <- gold_standard$M_2[gold_standard$dataset == name]#
+#
+  for (mech in mechanisms) {#
+    plot_df <- combined_results %>%#
+      filter(dataset == name, Mechanism == mech, !is.na(real_miss_rate), !is.na(Metric_2))#
+#
+    if (nrow(plot_df) == 0) {#
+      message("Skipping metric plot: ", name, "-", mech)#
+      next#
+    }#
+#
+    p_metric <- ggplot(plot_df, aes(x = real_miss_rate, y = Metric_2)) +#
+      geom_line(aes(color = imputation, linetype = imputation), linewidth = 1, alpha = 0.8) +#
+      geom_point(aes(color = imputation, shape = imputation), size = 3, alpha = 0.8)#
+#
+    if (length(h) == 1 && !is.na(h)) {#
+      gs_df <- data.frame(yint = h, imputation = gs_label)#
+      p_metric <- p_metric +#
+        geom_hline(data = gs_df, aes(yintercept = yint, color = imputation, linetype = imputation),#
+                   linewidth = 1, inherit.aes = FALSE)#
+    }#
+#
+    p_metric <- p_metric +#
+      scale_color_manual(values = cols, limits = all_levels) +#
+      scale_linetype_manual(values = ltys, limits = all_levels) +#
+      scale_shape_manual(values = shps, limits = all_levels) +#
+      labs(title = toupper(name), x = "Missingness Rate", y = y_label,#
+           color = "Method", linetype = "Method", shape = "Method") +#
+      common_theme +#
+      guides(color = guide_legend(nrow = 2, byrow = TRUE))#
+#
+    ggsave(paste0(name, "-", mech, ".png"), plot = p_metric, path = out_dir, width = 9, height = 7)#
+    metric_count <- metric_count + 1#
+  }#
+}#
+#
+cat("Metric plots saved:", metric_count, "(expected 30)\n")#
+cat("Total PNGs in graphs/rpart:", length(list.files(out_dir, pattern = "\\.png$")), "(expected 60)\n")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+library(tidyverse)#
+#
+# 1. Verify gold_standard_ml_rpart.csv and locate your 5 ml_* CSVs#
+gs_file <- "gold_standard_ml_rpart.csv"#
+if (!file.exists(gs_file)) {#
+  cat("Current folder:", getwd(), "\nCSVs here:\n")#
+  print(list.files(pattern = "\\.csv$"))#
+  stop("gold_standard_ml_rpart.csv not found in ", getwd())#
+}#
+#
+find_ml_file <- function(method) {#
+  # Check root folder first: ml_<method>_rpart.csv, then ml_<method>.csv#
+  candidates <- c(#
+    paste0("ml_", method, "_rpart.csv"),#
+    paste0("ml_", method, ".csv")#
+  )#
+  hit <- candidates[file.exists(candidates)][1]#
+  if (!is.na(hit)) return(hit)#
+#
+  # Fallback: search subfolders for *_rpart.csv#
+  sub_hits <- list.files(".", pattern = paste0("^ml_", method, "_rpart\\.csv$"),#
+                         recursive = TRUE, full.names = TRUE)#
+  if (length(sub_hits) > 0) return(sub_hits[1])#
+#
+  cat("Could not find ml_", method, " CSV. All CSVs in project:\n", sep = "")#
+  print(list.files(".", pattern = "\\.csv$", recursive = TRUE))#
+  stop("Missing file for method: ", method)#
+}#
+#
+f_cca  <- find_ml_file("cca")#
+f_mean <- find_ml_file("mean")#
+f_hd   <- find_ml_file("hotdeck")#
+f_reg  <- find_ml_file("regression")#
+f_mi   <- find_ml_file("mi")#
+#
+cat("Using files:\n",#
+    "  GS:  ", gs_file, "\n",#
+    "  CCA: ", f_cca,   "\n",#
+    "  Mean:", f_mean,  "\n",#
+    "  HD:  ", f_hd,    "\n",#
+    "  Reg: ", f_reg,   "\n",#
+    "  MI:  ", f_mi,    "\n\n")#
+#
+# 2. Load missingness_ratios_3.csv#
+df_miss_rates <- read.csv("missingness_ratios_3.csv", header = FALSE) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "real")) %>%#
+  mutate(#
+    dataset   = tolower(trimws(as.character(dataset))),#
+    mechanism = toupper(trimws(as.character(mechanism))),#
+    ideal     = round(as.numeric(ideal), 4),#
+    real      = as.numeric(real)#
+  ) %>%#
+  group_by(dataset, mechanism, ideal) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+# 3. Load all 5 ML CSVs (handles both ',' and '_' delimiters)#
+read_ml_csv <- function(file, is_mi = FALSE) {#
+  lines <- readLines(file, warn = FALSE)#
+  lines <- trimws(lines[nzchar(trimws(lines))])#
+  rows <- lapply(lines, function(ln) {#
+    parts <- if (grepl(",", ln)) strsplit(ln, ",")[[1]] else strsplit(ln, "_")[[1]]#
+    parts <- trimws(parts)#
+    length(parts) <- 7#
+    parts#
+  })#
+  df <- as.data.frame(do.call(rbind, rows), stringsAsFactors = FALSE)#
+  names(df) <- if (is_mi) {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+  } else {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+  }#
+  df %>%#
+    mutate(#
+      dataset      = tolower(trimws(dataset)),#
+      Mechanism    = toupper(trimws(Mechanism)),#
+      Perc_Missing = round(suppressWarnings(as.numeric(Perc_Missing)), 4),#
+      Metric_1     = suppressWarnings(as.numeric(na_if(Metric_1, "-"))),#
+      Metric_2     = suppressWarnings(as.numeric(na_if(Metric_2, "-"))),#
+      Time         = suppressWarnings(as.numeric(na_if(Time, "-"))),#
+      ML_Type      = trimws(ML_Type)#
+    ) %>%#
+    group_by(dataset, Mechanism, Perc_Missing) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+}#
+#
+methods_list <- list(#
+  cca        = read_ml_csv(f_cca),#
+  mean       = read_ml_csv(f_mean),#
+  hotdeck    = read_ml_csv(f_hd),#
+  regression = read_ml_csv(f_reg),#
+  mi         = read_ml_csv(f_mi, is_mi = TRUE)#
+)#
+#
+combined_results <- bind_rows(methods_list, .id = "imputation") %>%#
+  left_join(#
+    df_miss_rates,#
+    by = c("dataset" = "dataset", "Mechanism" = "mechanism", "Perc_Missing" = "ideal")#
+  ) %>%#
+  rename(real_miss_rate = real)#
+#
+# 4. Load gold_standard_ml_rpart.csv#
+gold_standard <- read.csv(gs_file, header = FALSE, na.strings = c("-", "NA", "")) %>%#
+  setNames(c("dataset", "M_1", "M_2", "ML_Type", "Time")) %>%#
+  mutate(#
+    dataset = tolower(trimws(as.character(dataset))),#
+    M_1     = suppressWarnings(as.numeric(M_1)),#
+    M_2     = suppressWarnings(as.numeric(M_2)),#
+    ML_Type = trimws(as.character(ML_Type))#
+  ) %>%#
+  group_by(dataset) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+# 5. Generate Kappa and R-Squared vs. Missingness Rate plots#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+reg_datasets  <- c("asn", "ccp", "concrete", "egs", "superconductor")#
+mechanisms    <- c("MCAR", "MAR", "MNAR")#
+methods_order <- c("cca", "mean", "hotdeck", "regression", "mi")#
+gs_label      <- "Gold standard"#
+all_levels    <- c(methods_order, gs_label)#
+#
+cols <- c(cca = "#E69F00", mean = "#56B4E9", hotdeck = "#009E73",#
+          regression = "#D55E00", mi = "#CC79A7", "Gold standard" = "black")#
+ltys <- c(cca = "solid", mean = "dashed", hotdeck = "dotdash",#
+          regression = "longdash", mi = "twodash", "Gold standard" = "dotted")#
+shps <- c(cca = 16, mean = 17, hotdeck = 15, regression = 18, mi = 8, "Gold standard" = NA)#
+#
+metric_count <- 0#
+for (name in sort(unique(combined_results$dataset))) {#
+  y_label <- if (name %in% reg_datasets) "R-Squared" else "Kappa"#
+  h <- gold_standard$M_2[gold_standard$dataset == name]#
+#
+  for (mech in mechanisms) {#
+    plot_df <- combined_results %>%#
+      filter(dataset == name, Mechanism == mech, !is.na(real_miss_rate), !is.na(Metric_2))#
+#
+    if (nrow(plot_df) == 0) {#
+      message("Skipping ", name, "-", mech, " (0 valid rows)")#
+      next#
+    }#
+#
+    p <- ggplot(plot_df, aes(x = real_miss_rate, y = Metric_2)) +#
+      geom_line(aes(color = imputation, linetype = imputation), linewidth = 1, alpha = 0.8) +#
+      geom_point(aes(color = imputation, shape = imputation), size = 3, alpha = 0.8)#
+#
+    if (length(h) == 1 && !is.na(h)) {#
+      gs_df <- data.frame(yint = h, imputation = gs_label)#
+      p <- p + geom_hline(data = gs_df, aes(yintercept = yint, color = imputation, linetype = imputation),#
+                          linewidth = 1, inherit.aes = FALSE)#
+    }#
+#
+    p <- p +#
+      scale_color_manual(values = cols, limits = all_levels) +#
+      scale_linetype_manual(values = ltys, limits = all_levels) +#
+      scale_shape_manual(values = shps, limits = all_levels) +#
+      labs(title = toupper(name), x = "Missingness Rate", y = y_label,#
+           color = "Method", linetype = "Method", shape = "Method") +#
+      theme_bw() +#
+      theme(plot.title = element_text(size = 24, hjust = 0.5, face = "bold"),#
+            legend.position = "bottom",#
+            legend.title = element_text(size = 16, face = "bold"),#
+            legend.text = element_text(size = 14),#
+            legend.key.width = unit(1.5, "cm"),#
+            axis.text = element_text(size = 18, face = "bold"),#
+            axis.title = element_text(size = 18, face = "bold")) +#
+      guides(color = guide_legend(nrow = 2, byrow = TRUE))#
+#
+    ggsave(paste0(name, "-", mech, ".png"), plot = p, path = out_dir, width = 9, height = 7)#
+    metric_count <- metric_count + 1#
+  }#
+}#
+#
+cat("Metric plots saved: ", metric_count, "(expected 30)\n")#
+cat("Total PNGs in dir:  ", length(list.files(out_dir, pattern = "\\.png$")), "(expected 60)\n")
+setwd("/Users/gauravchuphal/Desktop/Projects/College/Major/Robustness-on-missing-data")#
+#
+library(tidyverse)#
+library(data.table)#
+source("Imputation_ML.R")#
+#
+# 1. Load missingness ratios and imputation timings (keep latest row per combination)#
+df_miss_rates <- read.csv("missingness_ratios_3.csv", header = FALSE) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "real")) %>%#
+  group_by(dataset, mechanism, ideal) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+imputation_timings <- rbind(#
+  read.csv("timings.csv", header = FALSE),#
+  read.csv("imputation_timings.csv", header = FALSE)#
+) %>%#
+  setNames(c("dataset", "mechanism", "ideal", "time", "imputation")) %>%#
+  group_by(dataset, mechanism, ideal, imputation) %>%#
+  slice_tail(n = 1) %>%#
+  ungroup()#
+#
+df_real_timings <- as.data.frame(left_join(#
+  imputation_timings,#
+  df_miss_rates,#
+  by = c("dataset", "mechanism", "ideal")#
+))#
+#
+# 2. Helper to read *_rpart.csv files (handles "-" entries and underscore separator in MI)#
+read_rpart <- function(file, sep = ",", is_mi = FALSE) {#
+  df <- read.csv(#
+    file,#
+    header = FALSE,#
+    na.strings = c("-", "NA", ""),#
+    sep = sep,#
+    fill = TRUE,#
+    col.names = paste0("V", 1:7)#
+  )#
+  names(df) <- if (is_mi) {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "Time", "ML_Type")#
+  } else {#
+    c("dataset", "Mechanism", "Perc_Missing", "Metric_1", "Metric_2", "ML_Type", "Time")#
+  }#
+  df %>%#
+    mutate(#
+      dataset      = trimws(as.character(dataset)),#
+      Mechanism    = trimws(as.character(Mechanism)),#
+      Perc_Missing = as.numeric(Perc_Missing),#
+      Metric_1     = as.numeric(Metric_1),#
+      Metric_2     = as.numeric(Metric_2),#
+      Time         = as.numeric(Time),#
+      ML_Type      = trimws(as.character(ML_Type))#
+    ) %>%#
+    group_by(dataset, Mechanism, Perc_Missing) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+}#
+#
+# 3. Load all 5 rpart imputation CSVs and gold_standard_rpart.csv#
+results <- list(#
+  mean       = read_rpart("ml_mean_rpart.csv"),#
+  cca        = read_rpart("ml_cca_rpart.csv"),#
+  hotdeck    = read_rpart("ml_hotdeck_rpart.csv"),#
+  regression = read_rpart("ml_regression_rpart.csv"),#
+  mi         = read_rpart("ml_mi_rpart.csv", sep = "_", is_mi = TRUE)#
+)#
+#
+gold_standard <- as.data.frame(#
+  read.csv("gold_standard_ml_rpart.csv", header = FALSE, na.strings = c("-", "NA", "")) %>%#
+    setNames(c("dataset", "M_1", "M_2", "ML_Type", "Time")) %>%#
+    mutate(#
+      dataset = trimws(as.character(dataset)),#
+      M_1     = as.numeric(M_1),#
+      M_2     = as.numeric(M_2),#
+      ML_Type = trimws(as.character(ML_Type)),#
+      Time    = as.numeric(Time)#
+    ) %>%#
+    group_by(dataset) %>%#
+    slice_tail(n = 1) %>%#
+    ungroup()#
+)#
+#
+# 4. Compute deviations from gold standard and attach real missingness rates#
+results <- compute_errors(results, gold_standard)#
+results <- lapply(results, function(x) {#
+  left_join(#
+    x,#
+    df_miss_rates,#
+    by = c("dataset" = "dataset", "Mechanism" = "mechanism", "Perc_Missing" = "ideal")#
+  ) %>%#
+    rename(real_miss_rate = real)#
+})#
+#
+for (m in names(results)) results[[m]]$imputation <- m#
+combined_results <- as.data.frame(rbindlist(results, fill = TRUE))#
+combined_results$imputation <- as.factor(combined_results$imputation)#
+#
+# 5. Generate and save all graphs into graphs/rpart/#
+out_dir <- file.path("graphs", "rpart")#
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)#
+#
+mechanisms <- c("MCAR", "MAR", "MNAR")#
+all_names  <- unique(combined_results$dataset)#
+#
+save_plots_time(mechanisms, all_names, out_dir = out_dir)#
+save_plots_metric(mechanisms, all_names, out_dir = out_dir)
